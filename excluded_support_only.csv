@@ -1,0 +1,55 @@
+full_name,mg_paths,types
+abstratt/cloudfier,abstratt/cloudfier,"{'eclipse-launcher', 'maven', 'xtend'}"
+abstratt/simon,abstratt/simon,{'maven'}
+afonsoaguas/useocl,afonsoaguas/useocl,{'maven'}
+altran-mde/espilce-polvi,altran-mde/espilce-polvi,"{'eclipse-launcher', 'maven', 'xtend'}"
+AnthonyNystrom/GenXSource,AnthonyNystrom/GenXSource,{'ant'}
+apache/incubator-kie-tools,apache/incubator-kie-tools,{'maven'}
+ARM-software/cmsis-pack-eclipse,ARM-software/cmsis-pack-eclipse,"{'eclipse-launcher', 'maven'}"
+atenearesearchgroup/uncertainty,atenearesearchgroup/uncertainty,{'ant'}
+b2ihealthcare/snow-owl,b2ihealthcare/snow-owl,"{'eclipse-launcher', 'maven'}"
+BichlerTech/AutomationStudio,BichlerTech/AutomationStudio,"{'maven', 'ant'}"
+bmaggi/SysML14-Gendoc-Example,bmaggi/SysML14-Gendoc-Example,{'maven'}
+classicwuhao/qmaxuse,classicwuhao/qmaxuse,{'ant'}
+congo-cc/congo-parser-generator,congo-cc/congo-parser-generator,{'ant'}
+debrief/debrief,debrief/debrief,"{'eclipse-launcher', 'maven', 'ant'}"
+doczir/EMFIncQuery-CPP,doczir/EMFIncQuery-CPP,{'xtend'}
+eclipse-daanse/org.eclipse.daanse.rdb,eclipse-daanse/org.eclipse.daanse.rdb,{'maven'}
+faktorips/faktorips.base,faktorips/faktorips.base,"{'eclipse-launcher', 'maven', 'xtend'}"
+fmselab/ct-tools,fmselab/ct-tools,{'maven'}
+heutelbeck/sapl-policy-engine,heutelbeck/sapl-policy-engine,{'maven'}
+husakki/dev_use_web_api,husakki/dev_use_web_api,{'maven'}
+hyperpolymath/proven,hyperpolymath/proven,{'maven'}
+IncQueryLabs/magicdraw-viatra-benchmark,IncQueryLabs/magicdraw-viatra-benchmark,{'eclipse-launcher'}
+IncQueryLabs/MD_plugin_skeleton,IncQueryLabs/MD_plugin_skeleton,{'xtend'}
+ipa320/ros-model-extensions,ipa320/ros-model-extensions,"{'maven', 'xtend'}"
+javacc21/javacc21,javacc21/javacc21,"{'eclipse-launcher', 'ant'}"
+juanto2021/MVMUse,juanto2021/MVMUse,{'ant'}
+juanto2021/MVMUseCompi,juanto2021/MVMUseCompi,{'ant'}
+juliarobles/XMIPluginUSE-LFS,juliarobles/XMIPluginUSE-LFS,{'ant'}
+kiegroup/kie-wb-common,kiegroup/kie-wb-common,{'maven'}
+KIT-TVA/WebCorC,KIT-TVA/WebCorC,{'maven'}
+l4es/IndustrialAutomation,l4es/IndustrialAutomation,"{'maven', 'ant'}"
+masesgroup/JNet,masesgroup/JNet,{'maven'}
+MDSDLab/mdsd-2023-lab3-viatra,MDSDLab/mdsd-2023-lab3-viatra,{'xtend'}
+MDSDLab/mdsd-2024-lab3-viatra,MDSDLab/mdsd-2024-lab3-viatra,{'xtend'}
+mehmetsalgar/Akka-Finite-State-Machine,mehmetsalgar/Akka-Finite-State-Machine,"{'mwe2', 'maven', 'xtend'}"
+MikeAchoy/USE-TPV-Chat-Assistant,MikeAchoy/USE-TPV-Chat-Assistant,{'ant'}
+mo-xiaoxi/CTFtools,mo-xiaoxi/CTFtools,{'maven'}
+montaltomarco/PQL,montaltomarco/PQL,{'ant'}
+nemo-ufes/ml2-to-alloy,nemo-ufes/ml2-to-alloy,{'xtend'}
+restlet/restlet-framework-java,restlet/restlet-framework-java,{'maven'}
+SAP-archive/xsk,SAP/xsk,{'maven'}
+ScribesZone/ModelScript,ScribesZone/ModelScript,{'ant'}
+seronet-project/SeRoNet-Tooling-OPCUA-Backend,seronet-project/SeRoNet-Tooling-OPCUA-Backend,"{'eclipse-launcher', 'xtend'}"
+shankaryellure/FormalMethods,shankaryellure/FormalMethods,{'ant'}
+TcMenu/tcMenu,TcMenu/tcMenu,{'maven'}
+useocl/use,useocl/use,{'maven'}
+useocl/use_plugins,useocl/use_plugins,{'ant'}
+validas/NLX,validas/NLX,"{'eclipse-launcher', 'maven', 'xtend'}"
+viatra/cps-model-generator,viatra/cps-model-generator,{'xtend'}
+viatra/viatra-evm-jdt,viatra/viatra-evm-jdt,{'xtend'}
+VincentRisi/jportal,VincentRisi/jportal,"{'maven', 'ant'}"
+vitruv-tools/Vitruv,vitruv-tools/Vitruv,{'maven'}
+vitruv-tools/Vitruv-Domains-ComponentBasedSystems,vitruv-tools/Vitruv-Domains-ComponentBasedSystems,"{'maven', 'xtend'}"
+yoyoma214/CodeHelper,yoyoma214/CodeHelper,{'ant'}

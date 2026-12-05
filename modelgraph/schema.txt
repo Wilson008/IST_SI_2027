@@ -1,0 +1,50 @@
+database: modelgraph\organize.db
+
+dependencies (0 rows)
+  file_path
+  using_file
+  using_extension
+
+files (532507 rows)
+  project_path
+  file_path
+  filename
+  extension
+  type
+  created_at
+  created_commit
+  created_author
+  updated_at
+  updated_commit
+  updated_author
+
+projects (7937 rows)
+  project_path
+  name
+
+repo_git (10908 rows)
+  id
+  ci
+  readme_size
+  commits_per_month
+  license
+
+repo_info (10909 rows)
+  id
+  name
+  full_name
+  description
+  total_issues
+  total_prs
+  stars
+  watchers
+  forks
+  subscribers
+  topics
+  labels
+  created_at
+  updated_at
+  contributors_count
+  contributors_detail
+  parent_repo
+  repo_type
