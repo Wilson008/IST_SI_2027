@@ -1,2 +1,5 @@
 modelgraph/organize.db
 modelgraph/*.part
+pilot_cache/
+supplement/pilot_cache/
+*.log

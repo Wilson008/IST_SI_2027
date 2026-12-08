@@ -1,0 +1,31 @@
+repo,repo_id,extension,usable,declared_in,tree_truncated
+Alef-Keuffer/qmde,1399772382,.exam,True,emf/bundles/pt.up.feup.examschedule.dsl.ui/plugin.xml,False
+Alef-Keuffer/qmde,1399772382,.exam,True,emf/bundles/pt.up.feup.examschedule.dsl/src/pt/up/feup/examschedule/dsl/GenerateExam.mwe2,False
+amarbanerjee23/KIDE,1247657952,.activity,True,com.smr.activity.dsl.ui/plugin.xml,False
+amarbanerjee23/KIDE,1247657952,.activity,True,com.smr.activity.dsl/src/com/smr/activity/GenerateActivityDsl.mwe2,False
+amarbanerjee23/KIDE,1247657952,.cap,True,com.capability.dsl.ui/plugin.xml,False
+amarbanerjee23/KIDE,1247657952,.cap,True,com.capability.dsl/src/com/capability/GenerateCapability.mwe2,False
+amarbanerjee23/KIDE,1247657952,.dml,True,com.dml.dsl.ui/plugin.xml,False
+amarbanerjee23/KIDE,1247657952,.dml,True,com.dml.dsl/src/com/dml/dsl/GenerateDml.mwe2,False
+amarbanerjee23/KIDE,1247657952,.krl,True,com.kide.krl.dsl.ui/plugin.xml,False
+amarbanerjee23/KIDE,1247657952,.krl,True,com.kide.krl.dsl/src/com/kide/krl/dsl/GenerateKrl.mwe2,False
+amarbanerjee23/KIDE,1247657952,.mncspec,True,com.mncml.dsl.ui/plugin.xml,False
+amarbanerjee23/KIDE,1247657952,.mncspec,True,com.mncml.dsl/src/com/mncml/dsl/GenerateMnc.mwe2,False
+amarbanerjee23/KIDE,1247657952,.op,True,com.operation.dsl.ui/plugin.xml,False
+amarbanerjee23/KIDE,1247657952,.op,True,com.operation.dsl/src/com/operation/dsl/GenerateOperation.mwe2,False
+cosmindxu/sysprose,1354770191,.sysml,False,langium-config.json,False
+fuinorg/ddd-cqrs-dsl,1013765320,.cqrs,True,eclipse/org.fuin.dsl.cqrs.ui/plugin.xml,False
+fuinorg/ddd-cqrs-dsl,1013765320,.cqrs,True,eclipse/org.fuin.dsl.cqrs/src/org/fuin/dsl/cqrs/GenerateCqrsDsl.mwe2,False
+fuinorg/ddd-cqrs-dsl,1013765320,.cqrs,True,intellij/src/main/resources/META-INF/plugin.xml,False
+fuinorg/ddd-cqrs-dsl,1013765320,.cqrs,True,maven/org.fuin.dsl.cqrs/src/main/java/org/fuin/dsl/cqrs/GenerateCqrsDsl.mwe2,False
+lengjing/easy-sysml,1212010019,.kerml,True,packages/grammar/langium-config.json,False
+lengjing/easy-sysml,1212010019,.sysml,False,packages/grammar/langium-config.json,False
+Mharti-Mudcrab/MBSD-Coursework-Uni,1191492090,.ifiction,True,External DSL/net.seralyne.coursework.mdsd.ifictiondsl.ui/plugin.xml,False
+Mharti-Mudcrab/MBSD-Coursework-Uni,1191492090,.ifiction,True,External DSL/net.seralyne.coursework.mdsd.ifictiondsl/src/net/seralyne/coursework/mdsd/ifictiondsl/GenerateIfictiondsl.mwe2,False
+vieirin/goal-controller,672397891,.chores,True,packages/lib/test/dialect/support/native/langium-config.json,False
+vieirin/goal-controller,672397891,.goal,True,packages/goal-language/langium-config.json,False
+vieirin/goal-controller,672397891,.hddl,True,packages/lib/src/engines/mutrose/hddl/langium-config.json,False
+vieirin/goal-controller,672397891,.kaos,True,packages/goal-language/src/formats/kaos/langium-config.json,False
+vieirin/goal-controller,672397891,.mutrose,True,packages/lib/src/engines/mutrose/language/langium-config.json,False
+vieirin/goal-controller,672397891,.toy,True,packages/lib/test/pool/toy/langium-config.json,False
+VitorBD32/MDE-SistemaEmprestimos,1180844032,.sistema_emprestimo,True,git/SistemaEmprestimos_CIM.editor/plugin.xml,False

@@ -1,0 +1,2 @@
+repo,extension,action,reason
+dsldevkit/dsl-devkit,.scope,add,Scope language of DSL DevKit; verified in com.avaloq.tools.ddk.xtext.scope.ui/plugin.xml (fileExtensions="scope") on 2026-12-06; also found automatically from plugin.xml
