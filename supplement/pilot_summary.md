@@ -1,4 +1,4 @@
-# Pilot summary (rules v0-2026-12-05)
+# Pilot summary (rules v1.1-2026-12-08)
 
 Observation window: 2025-01-01T00:00:00Z to 2026-11-30T23:59:59Z
 
@@ -15,52 +15,72 @@ Observation window: 2025-01-01T00:00:00Z to 2026-11-30T23:59:59Z
 | Pushed in window | 1291 |
 | Skipped in PR step (> 2000 PRs all-time, see prs_skipped_large.csv) | 8 |
 | With ≥1 PR created in window | 563 |
-| With ≥1 agent candidate PR | 251 |
+| With ≥1 agent candidate PR | 288 |
 
 ## PRs in window
 
 | Category | PRs |
 |---|---:|
-| human_no_evidence | 12687 |
-| agent_assisted | 8512 |
-| bot_other | 4867 |
-| agent_direct | 1642 |
+| human_no_evidence | 11593 |
+| agent_assisted | 9603 |
+| bot_other | 4714 |
+| agent_direct | 1795 |
 
 ## Agent candidate PRs
 
 | Agent | Confidence | PRs | Repos |
 |---|---|---:|---:|
-| Claude | high | 7509 | 160 |
-| Copilot | high | 1368 | 54 |
-| Claude | low | 312 | 26 |
-| Cursor | high | 274 | 6 |
-| Devin | high | 271 | 12 |
-| Codex | low | 192 | 35 |
+| Claude | high | 8609 | 198 |
+| Copilot | high | 1535 | 61 |
+| Cursor | high | 357 | 18 |
+| Devin | high | 301 | 12 |
+| Codex | low | 185 | 35 |
 | Codex | high | 154 | 8 |
-| Cursor | low | 58 | 5 |
-| Copilot | low | 8 | 3 |
-| Jules | high | 7 | 2 |
-| Devin | low | 1 | 1 |
+| dpyc-agentic-desk | high | 92 | 1 |
+| Cursor | low | 54 | 3 |
+| Genspark | high | 51 | 1 |
+| Jules | high | 23 | 3 |
+| Claude | low | 23 | 6 |
+| Arena | high | 10 | 2 |
+| Copilot | low | 3 | 2 |
+| OpenCode | high | 1 | 1 |
+
+## Evidence of agent candidate PRs
+
+| Evidence | Confidence | PRs | Repos |
+|---|---|---:|---:|
+| body | high | 8024 | 196 |
+| author | high | 1795 | 71 |
+| commit-author | high | 1302 | 158 |
+| branch | low | 265 | 43 |
+| commit | high | 12 | 7 |
 
 ## MDE involvement of high-confidence agent PRs
 
 | MDE category | PRs | Repos |
 |---|---:|---:|
-| mde_only | 18 | 12 |
-| mixed | 922 | 116 |
-| indirect | 4 | 3 |
-| no_mde | 8639 | 210 |
+| mde_only | 27 | 14 |
+| mixed | 1102 | 145 |
+| indirect | 5 | 3 |
+| no_mde | 9999 | 249 |
 
-Excluding the largest contributor (privacyfence/privacyfence, 881 PRs): 8702 high-confidence agent PRs in 232 repos; 940 directly touch MDE artifacts in 119 repos.
+Excluding the largest contributor (privacyfence/privacyfence, 899 PRs): 10234 high-confidence agent PRs in 273 repos; 1129 directly touch MDE artifacts in 149 repos.
 
-Of the MDE-touching PRs, 23 change DSL instance files (extensions from dsl_extensions.csv).
+Supplementary sample by search evidence (strong = at least one unambiguous extension):
 
-**High-confidence agent PRs directly touching MDE artifacts: 940 in 119 repositories.**
+| Evidence | Candidate repos | High-conf. agent PRs touching MDE | Repos |
+|---|---:|---:|---:|
+| strong | 1200 | 936 | 133 |
+| ambiguous-only | 510 | 193 | 16 |
 
-Top repositories (concentration check): chouswei/MemNet (83), jherrodthomas/LionDriver (62), subsetpark/ecl (59), de4sdv/DE4SDV (50), Open-MBEE/Tethys (44)
+Of the MDE-touching PRs, 24 change DSL instance files (extensions from dsl_extensions.csv).
+
+**High-confidence agent PRs directly touching MDE artifacts: 1129 in 149 repositories.**
+
+Top repositories (concentration check): chouswei/MemNet (86), jherrodthomas/LionDriver (62), subsetpark/ecl (61), de4sdv/DE4SDV (50), eclipse-fennec/emf.services (44)
 
 ## For rule refinement (check manually for missed agents)
 
-Bot / non-agent authors in window: dependabot (4168), renovate (450), dpyc-agentic-desk (92), github-actions (74), genspark-ai-developer (51), coderabbitai (12), arena-ai-coding-agent (10), imgbot (2), mekanismbot (2), refaqt-file-sync (2), skaile-platform (2), pre-commit-ci (1), temper-pulseengine (1)
+Bot / non-agent authors in window: dependabot (4168), renovate (450), github-actions (74), coderabbitai (12), imgbot (2), mekanismbot (2), refaqt-file-sync (2), skaile-platform (2), pre-commit-ci (1), temper-pulseengine (1)
 
-Most common head-branch prefixes of human_no_evidence PRs: fix/ (1293), feature/ (1258), docs/ (1007), feat/ (920), chore/ (427), merge/ (342), bugfix/ (283), pr/ (186), refactor/ (104), dev/ (100), model/ (91), ci/ (81), release/ (79), test/ (75), lagunak/ (54), hw/ (46), phase/ (44), web/ (37), ap/ (33), perf/ (32), karotz/ (32), misc/ (32), ln/ (29), alef/ (25), v1/ (25)
+Most common head-branch prefixes of human_no_evidence PRs: feature/ (1132), fix/ (1131), docs/ (953), feat/ (791), chore/ (376), merge/ (330), bugfix/ (282), pr/ (183), refactor/ (98), model/ (91), release/ (72), ci/ (70), test/ (66), dev/ (60), hw/ (46), phase/ (44), web/ (37), ap/ (33), karotz/ (32), misc/ (32), perf/ (31), ln/ (29), v1/ (25), agent/ (25), lagunak/ (25)

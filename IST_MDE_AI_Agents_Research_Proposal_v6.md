@@ -1,8 +1,15 @@
 # AI Coding Agents in Model-Driven Engineering: Adoption, Artifacts, and Tasks in Open-Source Projects
 
-> 研究方案 v5 | 2026-12-07 | 基于阶段0 pilot结果修订；明确与MSR注册报告的边界
+> 研究方案 v6 | 2026-12-08 | 补充采样完成；识别规则v1.1；手稿第4节结构确定，4.1已写入手稿
 
-## 0. 本版主要变化（相对v4）
+## 0. 本版主要变化（相对v5）
+
+- 补充采样已完成（5.1）：1,710个新仓库，按"强证据/易重名"分组；研究语料8,752个仓库（按仓库ID核对无重叠）。
+- Agent识别规则升级至v1.1（5.3）：新增Agent账号、扩充签名目录、commit层面证据；Copilot仅为共同作者时视为评审建议，不计入Agent PR。
+- Pilot结果更新为v1.1（第6节），含基线与补充样本。
+- 新增第11节：手稿第4节结构与写作进度。
+
+## v5相对v4的变化
 
 - 标题确定；RQ改为：采纳（RQ1）、制品（RQ2）、MDE任务（RQ3）；不再比较Agent与人类PR的结果（合并、处理时长），不再分析制品依赖。
 - 新增与MSR注册报告（RR）的边界说明（第3节）。
@@ -79,7 +86,7 @@
 - Xtext集：Xtext文件存在（722），去除Unrelated（1）；不要求同时存在Ecore。
 - 只从两个数据集取仓库标识；所有仓库、PR、文件信息通过GitHub API重新获取。现有MDE数据集均未标注AI Agent参与情况。
 
-**补充采样（待执行）：**
+**补充采样（已完成，2026-12-07至08）：**
 
 | 来源 | 识别特征 | 理由 |
 |---|---|---|
@@ -90,6 +97,11 @@
 - GitHub code search单查询上限1,000条且只覆盖默认分支：按文件大小切分查询；只保留观察窗口内有push的仓库；与基线按仓库ID去重。
 - 记录 `search_log.csv`：查询式、日期、返回数、是否截断、新增仓库数。
 - 补充部分为按近期活跃度筛选的有目的采样；RQ1按来源分层报告，不合并为单一采纳率。
+- 搜索词（代码搜索要求至少一个普通搜索词）：每种扩展名配一个该类文件通常包含的词，如 `.ecore`→`EPackage`、`.sysml`→`package`；记录于查询日志。
+- 结果：1,026次查询，3个子查询在单一文件大小上仍超上限被截断（两个 `.ecore`、一个 `.mtl`）。排除fork与基线已有仓库后共1,710个（EMF 1,177；SysML v2 523；两者皆命中10）；均可访问；窗口内有push 1,291。
+- **强证据/易重名分组：** 至少命中一个不重名扩展名（`.ecore` `.genmodel` `.xcore` `.odesign` `.aird` `.henshin` `.qvto` `.sysml`）的1,200个为强证据仓库（窗口内有push 969）；其余510个只命中易重名扩展名（`.mtl`、`.ecl` 等，窗口内有push 322），主分析不使用。抽查确认 `.mtl` 假阳性（3D材质文件：游戏项目、智能家居项目）。
+- **研究语料：** 7,552（基线）+ 1,200（补充强证据）= **8,752个仓库**；按GitHub仓库ID核对，两部分无重叠。
+- 手稿4.1节不提RR；只写"Xtext在基线中已有两个来源覆盖，故补搜未检索Xtext语法文件"。Langium的缺口与RR放在Threats to Validity中说明。
 
 ### 5.2 仓库核验与MDE相关性
 
@@ -99,12 +111,17 @@
 
 ### 5.3 Agent识别
 
-- 规则版本化（当前 v0-2026-12-05）：
-  - `agent_direct`：Agent服务账号创建（Copilot、Devin、Jules、Cursor、Claude、OpenHands等）。
-  - `agent_assisted`：人类账号创建，PR描述含Agent签名（Claude Code、Codex、Devin、Cursor、Jules）——高置信度；仅分支前缀（`codex/`、`cursor/`等）——低置信度。
-  - `bot_other`（Dependabot、Renovate等）、`human_no_evidence`、`unknown`。
+- 规则版本化（当前 **v1.1-2026-12-08**）。四类证据：
+  - **Agent账号**（`agent_direct`，高置信度）：Copilot、Devin、Jules、Cursor、Claude、OpenHands、Sweep、Codegen、Amazon Q；v1新增 genspark-ai-developer、arena-ai-coding-agent、dpyc-agentic-desk（来自补充样本的bot列表，待核验）。
+  - **PR描述签名**（`agent_assisted`，高置信度）：Claude Code（`Generated with Claude Code`、`claude.ai/code`、`claude.com/claude-code`、带 `noreply@anthropic.com` 的 `Co-Authored-By`）、Codex、Copilot、Devin、Cursor、Jules、Aider、Amp、OpenCode、Gemini CLI、Windsurf、Junie、Kiro。只匹配工具生成的字符串，提及工具名不算。
+  - **commit证据**（`agent_assisted`，高置信度，单独统计）：对无Agent证据或仅有低置信度证据的PR，检查前100个commit的信息与作者；作者账号为Agent，或commit信息含上述签名。
+  - **分支前缀**（`agent_assisted`，低置信度）：`codex/`、`cursor/`、`copilot/`、`claude/`、`devin/`、`jules/`。
+  - 其余：`bot_other`（Dependabot、Renovate等）、`human_no_evidence`、`unknown`。
+- **Copilot特殊规则（v1.1）：** Copilot仅当作为commit的git作者时才算Agent证据；仅作为共同作者，通常是人类采纳了Copilot代码评审的修改建议，不计入Agent PR，单独记录（`copilot_suggestion_prs.csv`，补充样本中1,284个PR）。GitHub列出的commit作者第一个为git作者。
+- **规则演变：** v0（账号、描述签名、分支前缀）→ v1（新增账号与签名、commit证据；Claude共同作者须带anthropic.com邮箱以免误判名叫Claude的人）→ v1.1（修正Copilot评审建议造成的高估：补充样本中v1的Copilot从2,821个PR降为1,535个）。
+- **抽查（非正式）：** 补充样本随机10个commit证据PR，4个在GitHub页面上直接确认（Claude commit、Devin会话），6个在保存的PDF中只能看到头像，无反例。`commit-author:claude` 只在commit作者为Claude应用或 `noreply@anthropic.com` 时由GitHub关联，误判可能性低。正式准确率待4.4节抽样核验。
 - 主分析用高置信度；低置信度用于敏感性分析。
-- 局限：只看PR；直接push且带 `Co-Authored-By` 的提交不计入，RQ1可能低估。与Robbes等人对比时说明口径差异（其方法还使用配置文件等痕迹）；视时间可补充配置文件痕迹（如 `AGENTS.md`、`CLAUDE.md`、`.github/copilot-instructions.md`）。
+- 局限：只看PR；直接push到主分支的Agent提交不计入，RQ1可能低估。与Robbes等人对比时说明口径差异（其方法还使用配置文件等痕迹）；视时间可补充配置文件痕迹（如 `AGENTS.md`、`CLAUDE.md`、`.github/copilot-instructions.md`）。
 - 大仓库：历史PR数 > 2,000 的仓库在PR步骤中跳过（`prs_skipped_large.csv`），人工判断是否为MDE项目；MDE项目以定向搜索补查Agent PR。
 
 ### 5.4 MDE制品识别
@@ -159,7 +176,28 @@
 
 **边界：** 只读文件列表、PR标题与描述；不读diff、评审与CI；"演化"类只记录PR声称的意图，不评估是否完整同步了相关制品。
 
-## 6. 阶段0 Pilot结果（2026-12-05至07，规则v0）
+## 6. Pilot结果（规则v1.1，2026-12-08）
+
+| | 基线 | 补充样本 |
+|---|---:|---:|
+| 候选仓库 | 7,654 | 1,710（强证据1,200） |
+| 可访问且唯一 | 7,552 | 1,710 |
+| 窗口内有push | 1,227 | 1,291（强证据969） |
+| 跳过的大仓库（历史PR>2,000） | 17 | 8 |
+| 窗口内有PR | 581 | 563 |
+| 有Agent候选PR | 122（v0：91） | — |
+| 改动MDE制品的高置信度Agent PR | 408 / 39个仓库（v0：322 / 24） | 1,129 / 149（强证据936 / 133；易重名193 / 16） |
+| 去除最大贡献者后 | 321 / 38（去除kalafatic/evolution） | 1,129 / 149（最大贡献者privacyfence无MDE PR） |
+
+**主分析集合（排除kalafatic/evolution与补充样本中易重名仓库）：约1,257个改动MDE制品的高置信度Agent PR，分布于约171个仓库**（仓库层人工核查前）。
+
+**基线v1.1：** 窗口内PR human_no_evidence 15,181；bot_other 6,900；agent_assisted 3,166；agent_direct 165。Agent：Jules 1,813/2；Claude 1,199/85；Copilot 196/34；Codex低76/17；Cursor 24/9；Codex高18/5。证据：描述2,181/60；commit作者903/71；账号165/31；分支（低）80/17。改动DSL实例文件194个。集中度：kalafatic/evolution 87（Agent PR共1,777）、tinyscript 79、osate2 50、model.atlas 19、4dt903 19。
+
+**补充样本v1.1：** Claude占绝对主导（约7.5k PR / 160个仓库）；Copilot 1,535/61；Cursor 357/18；Devin 301/12；Codex 154/8。证据：描述8,024/196；账号1,795/71；commit作者1,302/158；分支（低）265/43。MDE相关PR以 `.sysml` 为主，其次 `.ecore`。前列：MemNet 86、LionDriver 62、subsetpark/ecl 61（易重名，假阳性）、DE4SDV 50、emf.services 44。
+
+**观察：** commit检查在基线中作用明显（Claude仓库52→85，MDE相关仓库24→39），说明不少开发者用Claude Code写代码、自己开PR，签名只留在commit里。
+
+### 6.1 阶段0 Pilot结果（2026-12-05至07，规则v0，存档）
 
 **仓库：** 候选7,654；不可访问98；按ID重复4；可访问且唯一7,552（fork 22，归档365）；窗口内有push 1,227；因历史PR>2,000跳过17；窗口内有PR 581；有Agent候选PR **91**（占有PR活动仓库15.7%，占有push仓库7.4%）。MontiCore/EmbeddedMontiArc的PR列表未抓全。
 
@@ -205,9 +243,24 @@
 
 ## 10. 当前状态
 
-- 已完成：基线候选清单（7,654）；阶段0 pilot（仓库核验、PR采集与Agent识别、DSL扩展名提取、MDE制品分类）；初步文献检索。
-- 下一步：补充采样的 `search` 步骤；仓库层人工核查标准；RQ3编码手册。
-- 待确认：与RR合作者对齐范围；系统文献检索确认数据集与RQ2/RQ3的新颖性。
+- 已完成：基线候选清单（7,654）与补充样本（1,710）；仓库核验、PR采集、Agent识别（v1.1）、DSL扩展名提取、MDE制品分类；初步文献检索；手稿4.1节与仓库收集流程图。
+- 下一步：仓库层人工核查（核查标准与核查表）；大仓库处理；RQ2人类PR文件列表；RQ3编码手册。
+- 待确认：与RR合作者对齐范围；系统文献检索确认数据集与RQ2/RQ3的新颖性；仓库被GitHub搜索截断的影响。
+
+## 11. 手稿第4节结构与写作进度
+
+| 小节 | 内容 | 状态 |
+|---|---|---|
+| 4.1 Repository Collection and Filtering | 基线两来源、补充采样、自动筛选（辅助文件、不可访问、fork、易重名扩展名）、观察窗口、研究语料8,752；图1为仓库收集流程图（`repository_collection.pdf`，`repo_flow.py`生成） | 已写入手稿（英文） |
+| 4.2 Pull Request Collection and Agent Identification | PR采集（窗口、补充样本只采窗口内有push的仓库、大仓库跳过、描述补取）；v1.1四类证据与置信度；Copilot规则；规则演变 | 待写：准确率需等4.4；若核验后规则升级需同步修改 |
+| 4.3 MDE Artifact Identification | 通用扩展名表、DSL扩展名提取与人工修正、生成目录、PR四类 | 可写 |
+| 4.4 Manual Validation | 仓库层人工核查；Agent识别与制品分类的抽样核验 | 待执行 |
+| 4.5 Analysis | 各RQ分析方法 | RQ1/RQ2框架已定，RQ3编码手册待定 |
+
+**手稿写作约定：**
+- 4.1中不提RR；Threats to Validity说明Langium缺口并引用RR。
+- CAS模板中图的位置参数写作 `\begin{figure}[pos=htbp]`。
+- 作者：Weixing Zhang, Bowen Jiang, Yuhong Fu, Regina Hebig, Daniel Strüber, Anne Koziolek。
 
 ## 参考（初步检索，待系统检索补充）
 

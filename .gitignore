@@ -3,3 +3,5 @@ modelgraph/*.part
 pilot_cache/
 supplement/pilot_cache/
 *.log
+prs_window_before_commits.csv
+supplement/prs_window_before_commits.csv

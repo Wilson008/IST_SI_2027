@@ -13,6 +13,15 @@ amarbanerjee23/KIDE,1247657952,.mncspec,True,com.mncml.dsl.ui/plugin.xml,False
 amarbanerjee23/KIDE,1247657952,.mncspec,True,com.mncml.dsl/src/com/mncml/dsl/GenerateMnc.mwe2,False
 amarbanerjee23/KIDE,1247657952,.op,True,com.operation.dsl.ui/plugin.xml,False
 amarbanerjee23/KIDE,1247657952,.op,True,com.operation.dsl/src/com/operation/dsl/GenerateOperation.mwe2,False
+baolanlequang/blockchain-sim-tse-2026,1103890700,.blockchainsystem,True,3sim/org.palladiosimulator.blockchainsystems.bscm.editor/plugin.xml,False
+baolanlequang/blockchain-sim-tse-2026,1103890700,.bscmrepository,True,3sim/org.palladiosimulator.blockchainsystems.bscm.editor/plugin.xml,False
+baolanlequang/blockchain-sim-tse-2026,1103890700,.geographicalregions,True,3sim/org.palladiosimulator.blockchainsystems.bscm.editor/plugin.xml,False
+baolanlequang/blockchain-sim-tse-2026,1103890700,.linkallocation,True,3sim/org.palladiosimulator.blockchainsystems.bscm.editor/plugin.xml,False
+baolanlequang/blockchain-sim-tse-2026,1103890700,.nodeallocation,True,3sim/org.palladiosimulator.blockchainsystems.bscm.editor/plugin.xml,False
+baolanlequang/blockchain-sim-tse-2026,1103890700,.nodeenvironment,True,3sim/org.palladiosimulator.blockchainsystems.bscm.editor/plugin.xml,False
+baolanlequang/blockchain-sim-tse-2026,1103890700,.nodesystem,True,3sim/org.palladiosimulator.blockchainsystems.bscm.editor/plugin.xml,False
+baolanlequang/blockchain-sim-tse-2026,1103890700,.p2pnetwork,True,3sim/org.palladiosimulator.blockchainsystems.bscm.editor/plugin.xml,False
+baolanlequang/blockchain-sim-tse-2026,1103890700,.transactions,True,3sim/org.palladiosimulator.blockchainsystems.bscm.editor/plugin.xml,False
 cosmindxu/sysprose,1354770191,.sysml,False,langium-config.json,False
 fuinorg/ddd-cqrs-dsl,1013765320,.cqrs,True,eclipse/org.fuin.dsl.cqrs.ui/plugin.xml,False
 fuinorg/ddd-cqrs-dsl,1013765320,.cqrs,True,eclipse/org.fuin.dsl.cqrs/src/org/fuin/dsl/cqrs/GenerateCqrsDsl.mwe2,False
@@ -20,6 +29,18 @@ fuinorg/ddd-cqrs-dsl,1013765320,.cqrs,True,intellij/src/main/resources/META-INF/
 fuinorg/ddd-cqrs-dsl,1013765320,.cqrs,True,maven/org.fuin.dsl.cqrs/src/main/java/org/fuin/dsl/cqrs/GenerateCqrsDsl.mwe2,False
 lengjing/easy-sysml,1212010019,.kerml,True,packages/grammar/langium-config.json,False
 lengjing/easy-sysml,1212010019,.sysml,False,packages/grammar/langium-config.json,False
+masimminhas/ArchSafeUnifiedModelerUpdateSite,1116900799,.unified,True,edu.kit.sdq.dsis.metamodel.unified.editor/plugin.xml,False
+masimminhas/raaml-picto-studio,1179098222,.core,True,raaml-picto-studio.editor/plugin.xml,False
+masimminhas/raaml-picto-studio,1179098222,.fmea,True,raaml-picto-studio.editor/plugin.xml,False
+masimminhas/raaml-picto-studio,1179098222,.fta,True,raaml-picto-studio.editor/plugin.xml,False
+masimminhas/raaml-picto-studio,1179098222,.gsn,True,raaml-picto-studio.editor/plugin.xml,False
+masimminhas/raaml-picto-studio,1179098222,.hara,True,raaml-picto-studio.editor/plugin.xml,False
+masimminhas/raaml-picto-studio,1179098222,.hazop,True,raaml-picto-studio.editor/plugin.xml,False
+masimminhas/raaml-picto-studio,1179098222,.library,True,raaml-picto-studio.editor/plugin.xml,False
+masimminhas/raaml-picto-studio,1179098222,.raaml,True,raaml-picto-studio.editor/plugin.xml,False
+masimminhas/raaml-picto-studio,1179098222,.req,True,raaml-picto-studio.editor/plugin.xml,False
+masimminhas/raaml-picto-studio,1179098222,.stpa,True,raaml-picto-studio.editor/plugin.xml,False
+masimminhas/raaml-picto-studio,1179098222,.xmi,False,raaml-picto-studio.editor/plugin.xml,False
 Mharti-Mudcrab/MBSD-Coursework-Uni,1191492090,.ifiction,True,External DSL/net.seralyne.coursework.mdsd.ifictiondsl.ui/plugin.xml,False
 Mharti-Mudcrab/MBSD-Coursework-Uni,1191492090,.ifiction,True,External DSL/net.seralyne.coursework.mdsd.ifictiondsl/src/net/seralyne/coursework/mdsd/ifictiondsl/GenerateIfictiondsl.mwe2,False
 vieirin/goal-controller,672397891,.chores,True,packages/lib/test/dialect/support/native/langium-config.json,False

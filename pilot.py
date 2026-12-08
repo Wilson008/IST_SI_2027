@@ -5,6 +5,7 @@ Stage 0 pilot: how many AI coding agent traces are there in the candidate MDE re
 Steps (run in order; each step caches its API responses in ./pilot_cache and can be resumed):
     py pilot.py repos     # 1. verify repositories: stable ID, current name, fork/archived, accessibility
     py pilot.py prs       # 2. collect all PRs created in the observation window and classify authorship
+    py pilot.py commits   # 2a. commit-level agent evidence for PRs without agent evidence (rules v1)
     py pilot.py dslext    # 2b. find DSL file extensions declared in agent repos (.mwe2, plugin.xml, langium-config.json)
     py pilot.py files     # 3. fetch changed files of agent candidate PRs, tag MDE artifacts
     py pilot.py summary   # 4. write pilot_summary.md
@@ -20,7 +21,7 @@ manual review step; the summary lists all bot logins and branch prefixes so miss
 import csv, http.client, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from collections import Counter, defaultdict
 
-DETECTION_RULES_VERSION = "v0-2026-12-05"
+DETECTION_RULES_VERSION = "v1.1-2026-12-08"
 WINDOW_START = "2025-01-01T00:00:00Z"
 WINDOW_END = "2026-11-30T23:59:59Z"
 REPO_BATCH = 40
@@ -29,7 +30,10 @@ PR_PAGE = 50
 CACHE = "pilot_cache"
 API = "https://api.github.com/graphql"
 
-# ---------------------------------------------------------------- detection rules (v0, candidate)
+# ---------------------------------------------------------------- detection rules (v1)
+# Changes v0 -> v1: three agent accounts found in the stage-1 bot list; extended signature catalogue; the Claude
+# co-author trailer now requires an anthropic.com address (avoids people named Claude); commit-level evidence
+# (step "commits"). All rules are candidates checked in the manual audit.
 # PR author logins (lower case, without "[bot]") that are agents opening PRs themselves.
 AGENT_AUTHORS = {
     "copilot": "Copilot", "copilot-swe-agent": "Copilot",
@@ -40,15 +44,31 @@ AGENT_AUTHORS = {
     "openhands-agent": "OpenHands", "openhands": "OpenHands",
     "sweep-ai": "Sweep",
     "codegen-sh": "Codegen",
+    "amazon-q-developer": "Amazon Q",
+    # v1: found in stage-1 bot list (to verify in audit)
+    "genspark-ai-developer": "Genspark",
+    "arena-ai-coding-agent": "Arena",
+    "dpyc-agentic-desk": "dpyc-agentic-desk",
 }
-# Signatures in PR body that indicate an agent-created or agent-assisted PR opened from a human account.
-BODY_SIGNATURES = [
-    ("Claude", re.compile(r"Generated with \[?Claude Code|claude\.ai/code|Co-Authored-By:\s*Claude", re.I)),
+# Tool-generated signatures. Applied to PR bodies (step prs) and to commit messages and commit authors
+# (step commits). A mere mention of a tool does not count; patterns target generated strings.
+SIGNATURES = [
+    ("Claude", re.compile(r"Generated with \[?Claude Code|claude\.ai/code|claude\.com/claude-code"
+                          r"|Co-Authored-By:[^\n]*noreply@anthropic\.com", re.I)),
     ("Codex", re.compile(r"chatgpt\.com/codex", re.I)),
-    ("Devin", re.compile(r"app\.devin\.ai", re.I)),
-    ("Cursor", re.compile(r"cursor\.com/(agents|background-agent)", re.I)),
-    ("Jules", re.compile(r"jules\.google", re.I)),
+    ("Copilot", re.compile(r"Copilot@users\.noreply\.github\.com|copilot-swe-agent", re.I)),
+    ("Devin", re.compile(r"app\.devin\.ai|devin-ai-integration", re.I)),
+    ("Cursor", re.compile(r"cursor\.com/(agents|background-agent)|cursoragent@cursor\.com", re.I)),
+    ("Jules", re.compile(r"jules\.google|google-labs-jules", re.I)),
+    ("Aider", re.compile(r"^aider: |\(aider\)|aider\.chat", re.I | re.M)),
+    ("Amp", re.compile(r"ampcode\.com/threads|^Amp-Thread", re.I | re.M)),
+    ("OpenCode", re.compile(r"opencode\.ai", re.I)),
+    ("Gemini CLI", re.compile(r"Generated (with|by) \[?Gemini CLI", re.I)),
+    ("Windsurf", re.compile(r"Generated (with|by) \[?(Windsurf|Cascade)", re.I)),
+    ("Junie", re.compile(r"Generated (with|by) \[?Junie", re.I)),
+    ("Kiro", re.compile(r"Generated (with|by) \[?Kiro", re.I)),
 ]
+BODY_SIGNATURES = SIGNATURES  # kept for backwards compatibility
 # Head branch prefixes typical for agents (weak evidence on their own).
 BRANCH_PREFIXES = {"codex/": "Codex", "cursor/": "Cursor", "copilot/": "Copilot",
                    "claude/": "Claude", "devin/": "Devin", "jules/": "Jules"}
@@ -607,6 +627,108 @@ def step_files():
                                      "generated_mde_files", "support_files", "other_files", "title", "rules_version"])
 
 
+# ---------------------------------------------------------------- step 2c: commit-level evidence
+COMMITS_BATCH = 20
+
+
+COPILOT_LOGINS = {"copilot", "copilot-swe-agent"}
+COPILOT_EMAIL = re.compile(r"Copilot@users\.noreply\.github\.com", re.I)
+
+
+def commit_signature(nodes):
+    """Return (agent, evidence) from commit messages and commit authors, or None.
+    GitHub lists the git author first, then Co-authored-by authors.
+    v1.1: Copilot counts only as the git author of a commit. Copilot as a mere co-author usually means that a
+    human applied a Copilot code-review suggestion; such PRs are returned as ("_copilot_suggestion", ...) and are
+    not counted as agent PRs."""
+    suggestion = None
+    for n in nodes:
+        c = n.get("commit") or {}
+        people = (c.get("authors") or {}).get("nodes") or []
+        for k, p in enumerate(people):
+            login = (((p.get("user") or {}).get("login")) or "").lower().removesuffix("[bot]")
+            is_copilot = login in COPILOT_LOGINS or COPILOT_EMAIL.search(p.get("email") or "")
+            if is_copilot:
+                if k == 0:
+                    return "Copilot", "commit-author:copilot"
+                suggestion = ("_copilot_suggestion", "commit-coauthor:copilot")
+                continue
+            if login in AGENT_AUTHORS:
+                return AGENT_AUTHORS[login], f"commit-author:{login}"
+        text = (c.get("message") or "") + "\n" + "\n".join(
+            f"{p.get('name') or ''} <{p.get('email') or ''}>" for p in people)
+        for agent, rx in SIGNATURES:
+            if agent == "Copilot":
+                continue  # handled above via the git author only
+            m = rx.search(text)
+            if m:
+                return agent, f"commit:{m.group(0)[:40]}"
+    return suggestion
+
+
+def step_commits():
+    """Check commits of PRs without agent evidence (and low-confidence ones) for agent traces."""
+    tok = token()
+    rows = read_csv("prs_window.csv")
+    if any(p["evidence"].startswith("commit") for p in rows):
+        sys.exit("prs_window.csv already contains commit-level evidence. Run 'prs' first (it rebuilds the file "
+                 "from the cache), then 'commits'.")
+    write_csv("prs_window_before_commits.csv", rows, list(rows[0].keys()))
+    todo = defaultdict(list)
+    for i, p in enumerate(rows):
+        if p["category"] == "human_no_evidence" or p.get("confidence") == "low":
+            todo[(p["repo"], p["repo_id"])].append(i)
+    total = sum(len(v) for v in todo.values())
+    print(f"checking commits of {total} PRs in {len(todo)} repositories")
+    found = {}
+
+    def fetch(name, rid, nums):
+        owner, rname = name.split("/", 1)
+        parts = [f"p{n}: pullRequest(number: {n}) {{ commits(first: 100) {{ nodes {{ commit {{ message "
+                 f"authors(first: 5) {{ nodes {{ name email user {{ login }} }} }} }} }} }} }}" for n in nums]
+        q = (f"query {{ rateLimit {{ remaining resetAt }} repository(owner: {s(owner)}, name: {s(rname)}) {{ "
+             + " ".join(parts) + " } }")
+        try:
+            res = cached(f"commits_{rid}_{nums[0]}_{len(nums)}.json", lambda: gql(q, tok, fail_fast=True))
+        except Transient:
+            if len(nums) == 1:
+                print(f"    commits of {name}#{nums[0]} unavailable")
+                return
+            h = len(nums) // 2
+            fetch(name, rid, nums[:h])
+            fetch(name, rid, nums[h:])
+            return
+        repo = (res.get("data") or {}).get("repository") or {}
+        for n in nums:
+            nodes = (((repo.get(f"p{n}") or {}).get("commits")) or {}).get("nodes") or []
+            hit = commit_signature(nodes)
+            if hit:
+                found[(rid, str(n))] = hit
+
+    done = 0
+    for (name, rid), idx in todo.items():
+        nums = sorted(int(rows[i]["number"]) for i in idx)
+        for j in range(0, len(nums), COMMITS_BATCH):
+            fetch(name, rid, nums[j:j + COMMITS_BATCH])
+        done += len(nums)
+        if done % 1000 < len(nums):
+            print(f"commits {done}/{total}, {len(found)} PRs with commit-level agent evidence")
+    sugg = []
+    for p in rows:
+        hit = found.get((p["repo_id"], p["number"]))
+        if not hit:
+            continue
+        if hit[0] == "_copilot_suggestion":
+            sugg.append(p)  # not an agent PR; recorded separately
+            continue
+        p["category"], p["agent"], p["evidence"], p["confidence"] = "agent_assisted", hit[0], hit[1], "high"
+    write_csv("prs_window.csv", rows, list(rows[0].keys()))
+    write_csv("copilot_suggestion_prs.csv", sugg, list(rows[0].keys()))
+    agents = Counter(h[0] for h in found.values() if h[0] != "_copilot_suggestion")
+    print(f"{sum(agents.values())} PRs upgraded by commit-level evidence; by agent: {dict(agents)}; "
+          f"{len(sugg)} PRs only with Copilot as co-author (review suggestions, not counted)")
+
+
 # ---------------------------------------------------------------- supplementary search (stage 1)
 # (stage label, extension, search terms). GitHub code search needs at least one plain search term besides the
 # qualifiers, so each extension is searched with terms that almost every file of that type contains; results of
@@ -762,6 +884,14 @@ def step_summary():
             g[(p["agent"], p["confidence"])][0] += 1
             g[(p["agent"], p["confidence"])][1].add(p["repo_id"])
     L += [f"| {a} | {c} | {n} | {len(rs)} |" for (a, c), (n, rs) in sorted(g.items(), key=lambda x: -x[1][0])]
+    L += ["", "## Evidence of agent candidate PRs", "", "| Evidence | Confidence | PRs | Repos |", "|---|---|---:|---:|"]
+    ev = defaultdict(lambda: [0, set()])
+    for p in prs:
+        if p["category"].startswith("agent"):
+            k = (p["evidence"].split(":")[0], p["confidence"])
+            ev[k][0] += 1
+            ev[k][1].add(p["repo_id"])
+    L += [f"| {e} | {c} | {n} | {len(rs)} |" for (e, c), (n, rs) in sorted(ev.items(), key=lambda x: -x[1][0])]
     L += ["", "## MDE involvement of high-confidence agent PRs", "", "| MDE category | PRs | Repos |", "|---|---:|---:|"]
     for c in ("mde_only", "mixed", "indirect", "no_mde"):
         sel = [a for a in hi if a["mde_category"] == c]
@@ -773,6 +903,18 @@ def step_summary():
         L += ["", f"Excluding the largest contributor ({top[0][0]}, {top[0][1]} PRs): {len(rest_hi)} high-confidence "
                   f"agent PRs in {len({a['repo_id'] for a in rest_hi})} repos; {len(rest_mde)} directly touch MDE "
                   f"artifacts in {len({a['repo_id'] for a in rest_mde})} repos."]
+    if repos and "matched_ext" in repos[0]:
+        strong_ext = {".ecore", ".genmodel", ".xcore", ".odesign", ".aird", ".henshin", ".qvto", ".sysml"}
+        strong = {r["full_name"].lower() for r in repos if set(r["matched_ext"].split(";")) & strong_ext}
+        name_of = {r["repo_id"]: (r.get("current_name") or r["full_name"]).lower() for r in st if r.get("repo_id")}
+        orig = {r["repo_id"]: r["full_name"].lower() for r in st if r.get("repo_id")}
+        is_strong = lambda rid: orig.get(rid) in strong or name_of.get(rid) in strong
+        L += ["", "Supplementary sample by search evidence (strong = at least one unambiguous extension):", "",
+              "| Evidence | Candidate repos | High-conf. agent PRs touching MDE | Repos |", "|---|---:|---:|---:|"]
+        for label, flag in (("strong", True), ("ambiguous-only", False)):
+            sel = [a for a in hi_mde if is_strong(a["repo_id"]) == flag]
+            n_cand = sum((r["full_name"].lower() in strong) == flag for r in repos)
+            L.append(f"| {label} | {n_cand} | {len(sel)} | {len({a['repo_id'] for a in sel})} |")
     dsl_hits = [a for a in hi_mde if "dsl-instance" in a.get("mde_types", "")]
     L += ["", f"Of the MDE-touching PRs, {len(dsl_hits)} change DSL instance files (extensions from dsl_extensions.csv)."]
     L += ["", f"**High-confidence agent PRs directly touching MDE artifacts: {len(hi_mde)} "
@@ -792,8 +934,8 @@ def step_summary():
 
 
 if __name__ == "__main__":
-    steps = {"repos": step_repos, "prs": step_prs, "dslext": step_dslext, "files": step_files,
-             "summary": step_summary, "search": step_search}
+    steps = {"repos": step_repos, "prs": step_prs, "commits": step_commits, "dslext": step_dslext,
+             "files": step_files, "summary": step_summary, "search": step_search}
     if len(sys.argv) != 2 or sys.argv[1] not in steps:
         sys.exit(__doc__)
     steps[sys.argv[1]]()
