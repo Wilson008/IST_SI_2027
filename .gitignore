@@ -1,7 +1,13 @@
-modelgraph/organize.db
-modelgraph/*.part
-pilot_cache/
-supplement/pilot_cache/
+# Raw GitHub API responses (large; not part of the replication package)
+**/pilot_cache/
+
+# Intermediate files rewritten by the pipeline
+**/prs_window_before_commits.csv
+
+# ModelGraph raw database (~290 MB); re-download with scripts/modelgraph_fetch.py
+data/sources/modelgraph/organize.db
+data/sources/modelgraph/*.part
+
+# Run logs
+logs/
 *.log
-prs_window_before_commits.csv
-supplement/prs_window_before_commits.csv

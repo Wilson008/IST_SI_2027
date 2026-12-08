@@ -2,86 +2,121 @@
 
 This repository is the replication package for the paper
 
-> **AI Coding Agents in Model-Driven Engineering: A Large-Scale Empirical Study** *(working title)*
+> **AI Coding Agents in Model-Driven Engineering: Adoption, Artifacts, and Tasks in Open-Source Projects**
 >
-> Target venue: *Information and Software Technology* (IST), Special Issue "Evaluation of Qualitative Aspects of Intelligent Software Assistants" (VSI:EQUISA).
+> Weixing Zhang, Bowen Jiang, Yuhong Fu, Regina Hebig, Daniel Strüber, Anne Koziolek.
+> Submitted to *Information and Software Technology*, Special Issue "Evaluation of Qualitative Aspects of Intelligent Software Assistants" (VSI:EQUISA).
 
-The study is a repository-mining (MSR) investigation of how AI coding agents (e.g., GitHub Copilot coding agent, Devin, Codex, Claude) contribute to open-source MDE projects. It looks at adoption, contribution types, pull-request outcomes compared with human developers, and MDE-specific challenges.
+The study mines GitHub pull requests (PRs) to find out which MDE projects use AI coding agents (RQ1), which MDE artifacts the agents change (RQ2), and which MDE tasks they perform (RQ3).
 
-> **Status (2026-12-05):** Stage 0 candidate repository list is built. GitHub API collection and the pilot have not started yet, so this repository contains **no agent PR data or results** so far.
+> **Status (2026-12-08):** Repository collection, PR collection, agent detection (rules v1.1) and MDE artifact tagging are done for both samples. Manual validation and the RQ analyses are in progress.
 
-## Files
+## Layout
 
-### Research design
+```
+.
+├── README.md
+├── .gitignore
+├── docs/                 research design and pilot notes
+├── scripts/              data collection and processing
+├── data/
+│   ├── sources/          input datasets used to build the baseline
+│   │   └── modelgraph/   exports of the ModelGraph raw database
+│   ├── baseline/         stage 0: repositories from ModelGraph and the Xtext dataset
+│   └── supplement/       stage 1: repositories from GitHub code search
+├── figures/              figures of the paper and the scripts that draw them
+└── logs/                 run logs (not committed)
+```
 
-| File | Description |
+## docs/
+
+| File | Content |
 |---|---|
-| `IST_MDE_AI_Agents_Research_Proposal_v4.md` | Research proposal covering the RQs, data sources, inclusion rules, staged supplementary sampling (Langium → EMF/Xtext file search → SysML v2), pilot plan, decision rules, threats to validity and timeline. |
+| `research_design.md` | Research design: RQs, data sources, agent detection rules, MDE artifact identification, analysis plan, threats to validity, relation to the registered report, timeline. |
+| `pilot_findings.md` | Results of the pilot runs per rule version (v0, v1, v1.1) for both samples. |
 
-### Input data
+## scripts/
 
-| File / folder | Description |
+| File | Purpose |
 |---|---|
-| `Dataset_Xtext-based_DSLs_Repositories.xlsx` | Original dataset from our earlier EMSE study: 1,002 GitHub repositories found by searching for Xtext, with manual classification (type, domain, etc.) and file-level indicators (Xtext, Ecore, MWE2 files, textual instances). |
-| `modelgraph/` | Output folder of `modelgraph_fetch.py` (see below). |
-| `modelgraph/organize.db` | ModelGraph raw dataset (SQLite, ~290 MB), downloaded on 2026-12-05 from <https://models-lab.inf.um.es/files/modelgraph-dataset/>. Source: J. Sánchez Cuadrado, *Connecting the Models: A Global Mega-model of MDE Projects on GitHub* ([arXiv:2606.29606](https://arxiv.org/abs/2606.29606)). **Not committed** because of its size; run `modelgraph_fetch.py` to re-download it. |
-| `modelgraph/schema.txt` | Tables, columns and row counts of `organize.db`. |
-| `modelgraph/modelgraph_projects.csv` | All 7,937 projects in ModelGraph: `project_path` (path at crawl time) and `full_name` (name reported by GitHub; differs from the path for renamed or transferred repositories). |
-| `modelgraph/modelgraph_repo_ext.csv` | Distinct (`project_path`, `extension`, `type`) triples from the `files` table (27,552 rows). Used to assign technology tags. |
+| `modelgraph_fetch.py` | Downloads the ModelGraph raw database and exports its project list, schema and file extensions. Standard library only. |
+| `build_repos.py` | Merges ModelGraph and the Xtext dataset into the baseline candidate list. Requires `pandas`. |
+| `pilot.py` | The pipeline. Each step works on the files in the current folder (`data/baseline` or `data/supplement`): `repos` verifies repositories; `prs` collects PRs in the observation window and classifies authorship; `commits` adds commit-level agent evidence; `dslext` extracts DSL file extensions; `files` fetches changed files of agent PRs and tags MDE artifacts; `summary` writes `pilot_summary.md`; `search` runs the supplementary code search. Standard library only; API responses are cached in `pilot_cache/`. |
+| `run_supplement.ps1` | Runs the supplementary search and then the full pipeline on the supplementary sample. |
+| `run_pipeline.ps1` | Re-runs `prs`, `commits`, `dslext`, `files`, `summary` on both samples (e.g., after a rule change). |
 
-### Scripts
+## data/sources/
 
-| File | Description |
+| File | Content |
 |---|---|
-| `modelgraph_fetch.py` | Downloads the ModelGraph raw dataset and exports `schema.txt`, `modelgraph_projects.csv` and `modelgraph_repo_ext.csv`. Uses the Python standard library only. |
-| `build_repos.py` | Merges the ModelGraph and Xtext lists into the Stage 0 candidate list. Requires `pandas`. |
+| `Dataset_Xtext-based_DSLs_Repositories.xlsx` | 1,002 Xtext-related repositories with manual classification, from our earlier EMSE study. |
+| `xtext_repos_included.csv` | The 721 included repositories (contain Xtext grammar files; one repository classified as unrelated removed). Columns: `login`, `repo`, `type`. |
+| `modelgraph/schema.txt` | Tables, columns and row counts of the ModelGraph raw database (`organize.db`, downloaded 2026-12-05). |
+| `modelgraph/modelgraph_projects.csv` | All 7,937 ModelGraph projects: `project_path` and current `full_name`. |
+| `modelgraph/modelgraph_repo_ext.csv` | Distinct (project, file extension, file type) triples. |
+| `modelgraph/organize.db` | Raw database (~290 MB). **Not committed**; download with `modelgraph_fetch.py`. |
 
-### Derived data
+## data/baseline/ and data/supplement/
 
-| File | Description |
-|---|---|
-| `xtext_repos_included.csv` | 721 repositories from the Xtext dataset that contain Xtext files (`Xtext files: Exist? = YES`, 722), with the single repository classified as *Unrelated* removed. Columns: `login`, `repo`, `type` (original manual classification). Ecore files are **not** required, because Xtext can infer the metamodel from the grammar and many projects do not commit the generated `.ecore`. |
-| `repositories.csv` | **Stage 0 candidate list: 7,654 repositories** (ModelGraph only: 6,933; both sources: 428; Xtext dataset only: 293). Columns are described below. |
-| `excluded_support_only.csv` | 54 ModelGraph projects excluded because they contain only auxiliary file types and no core MDE artifacts. Kept for manual review. |
+Both folders have the same structure; each one is the working folder of the pipeline for its sample.
 
-`repositories.csv` columns:
+| File | Content | Baseline | Supplement |
+|---|---|:-:|:-:|
+| `repositories.csv` | Candidate repositories with source, stage and technology tags. | ✓ | ✓ |
+| `excluded_support_only.csv` | ModelGraph projects excluded because they contain only auxiliary files. | ✓ | |
+| `search_log.csv` | Every code-search query with date, result count, split and truncation flags. | | ✓ |
+| `repo_status.csv` | GitHub verification: repository ID, current name, accessibility, fork, archived, push date, PR count. | ✓ | ✓ |
+| `prs_window.csv` | All PRs created in the observation window with authorship category, agent, evidence and confidence. | ✓ | ✓ |
+| `agent_prs.csv` | Agent candidate PRs with changed-file statistics and MDE category (`mde_only`, `mixed`, `indirect`, `no_mde`). | ✓ | ✓ |
+| `copilot_suggestion_prs.csv` | PRs whose only agent trace is Copilot as commit co-author (applied code-review suggestions); not counted as agent PRs. | ✓ | ✓ |
+| `dsl_extensions.csv` | DSL file extensions declared in agent repositories (`.mwe2`, `plugin.xml`, `langium-config.json`). | ✓ | ✓ |
+| `dsl_extensions_manual.csv` | Manual additions and removals of DSL extensions, each with a reason and date. | ✓ | |
+| `prs_skipped_large.csv` | Repositories with more than 2,000 PRs, skipped in the PR step. | ✓ | ✓ |
+| `prs_incomplete.txt` | Repositories whose PR list could not be fully retrieved. | ✓ | ✓ |
+| `pilot_summary.md` | Summary of the pipeline results. | ✓ | ✓ |
+| `pilot_cache/` | Raw API responses. **Not committed.** | | |
+
+Main columns of `prs_window.csv`:
 
 | Column | Meaning |
 |---|---|
-| `full_name`, `owner`, `name` | Normalized GitHub identifier (`owner/name`). |
-| `source` | `modelgraph`, `xtext_emse`, or `both`. |
-| `stage` | Sampling stage (0 = baseline). |
-| `tech_tags` | Core MDE technologies found, `;`-separated (e.g., `ecore;xtext;atl`). |
-| `support_tags` | Auxiliary file types found (`maven`, `ant`, `eclipse-launcher`, `xtend`, `mwe2`). |
-| `xtext_emse_type` | Manual classification from the Xtext dataset (Language, Experimental/Personal, Training/Examples, Infrastructure), if available. |
-| `mg_paths` | Original ModelGraph `project_path` value(s), `;`-separated if several paths map to the same repository. |
-| `xtext_emse_path` | `login/repo` as recorded in the Xtext dataset. |
+| `category` | `agent_direct` (opened by an agent account), `agent_assisted` (opened by a human account with agent evidence), `bot_other`, `human_no_evidence`, `unknown` |
+| `agent` | Agent name, e.g., Claude, Copilot, Codex, Cursor, Devin, Jules |
+| `evidence` | Source of the evidence: `author:`, `body:`, `commit-author:`, `commit:`, `branch:` followed by the matched value |
+| `confidence` | `high` (account, PR body, commit) or `low` (branch prefix only) |
 
-## Construction of the Stage 0 list
+## figures/
 
-**ModelGraph:** 7,937 projects → 7,538 with at least one file record → 7,415 after merging paths that resolve to the same `full_name` (case-insensitive) → 7,361 after excluding the 54 support-only projects. The paper reports 7,436 projects; that number cannot be reproduced exactly from the exported tables, so this study documents and uses its own rules.
-
-**Xtext dataset:** 721 repositories (see `xtext_repos_included.csv`).
-
-**Merging:** Xtext entries are matched to ModelGraph by `owner/name`, against both `full_name` and the historical `project_path`, case-insensitive. The final deduplication by stable GitHub repository ID happens in the pilot.
+| File | Content |
+|---|---|
+| `repo_flow.py` | Draws the repository collection figure. Requires `matplotlib`. |
+| `repository_collection.pdf` / `.png` | Repository collection figure (Figure 1 of the paper). |
 
 ## Reproducing
 
-Windows users: replace `python3` with `py`.
+Requirements: Python 3.9+, a GitHub token in `GITHUB_TOKEN` (no scopes needed for public repositories), `pandas` for `build_repos.py`, `matplotlib` for the figure. The commands below are for Windows PowerShell; on other systems use `python3` and `/`.
 
-```bash
-# 1. Download ModelGraph and export the CSVs into ./modelgraph
-python3 modelgraph_fetch.py --url "https://models-lab.inf.um.es/files/modelgraph-dataset/organize.db"
+```powershell
+# 1. ModelGraph exports (run in data/sources)
+cd data\sources
+py ..\..\scripts\modelgraph_fetch.py --url "https://models-lab.inf.um.es/files/modelgraph-dataset/organize.db"
 
-# 2. Build the Stage 0 candidate list
-pip install pandas
-python3 build_repos.py modelgraph/modelgraph_projects.csv modelgraph/modelgraph_repo_ext.csv xtext_repos_included.csv
+# 2. Baseline candidate list (run in data/baseline)
+cd ..\baseline
+py ..\..\scripts\build_repos.py ..\sources\modelgraph\modelgraph_projects.csv ..\sources\modelgraph\modelgraph_repo_ext.csv ..\sources\xtext_repos_included.csv
+
+# 3. Baseline pipeline (still in data/baseline)
+$env:GITHUB_TOKEN = "ghp_..."
+py ..\..\scripts\pilot.py repos
+py ..\..\scripts\pilot.py prs
+py ..\..\scripts\pilot.py commits
+py ..\..\scripts\pilot.py dslext
+py ..\..\scripts\pilot.py files
+py ..\..\scripts\pilot.py summary
+
+# 4. Supplementary search and pipeline
+cd ..\..
+powershell -ExecutionPolicy Bypass -File .\scripts\run_supplement.ps1
 ```
 
-Step 2 writes `repositories.csv` and `excluded_support_only.csv` to the current directory.
-
-## Next steps
-
-1. Verify all candidates through the GitHub API: stable repository ID, accessibility, fork and archive status, and activity in the observation window (2025-01-01 to 2026-11-30, UTC).
-2. Define versioned agent identification rules and the table of MDE artifact extensions.
-3. Run the Stage 0 pilot, then trigger the supplementary stages if needed, as described in the proposal.
+GitHub content changes over time, so a new run will not reproduce the exact numbers. The committed CSV files are the data used in the paper; collection dates are given in `docs/research_design.md` and in `search_log.csv`.

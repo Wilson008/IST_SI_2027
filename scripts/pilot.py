@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
-"""
-Stage 0 pilot: how many AI coding agent traces are there in the candidate MDE repositories?
+r"""
+Pilot pipeline: AI coding agent traces in MDE repositories.
 
-Steps (run in order; each step caches its API responses in ./pilot_cache and can be resumed):
-    py pilot.py repos     # 1. verify repositories: stable ID, current name, fork/archived, accessibility
-    py pilot.py prs       # 2. collect all PRs created in the observation window and classify authorship
-    py pilot.py commits   # 2a. commit-level agent evidence for PRs without agent evidence (rules v1)
-    py pilot.py dslext    # 2b. find DSL file extensions declared in agent repos (.mwe2, plugin.xml, langium-config.json)
-    py pilot.py files     # 3. fetch changed files of agent candidate PRs, tag MDE artifacts
-    py pilot.py summary   # 4. write pilot_summary.md
-    py pilot.py search    # supplementary code search (stage 1) -> supplement/repositories.csv;
-                          # then run the steps above inside ./supplement with PILOT_ACTIVE_ONLY=1
+Every step works on the files in the CURRENT directory, so run it inside a sample folder
+(data/baseline or data/supplement), for example from data/baseline:
+    py ..\..\scripts\pilot.py repos     # 1. verify repositories (ID, name, fork, archived, accessibility)
+    py ..\..\scripts\pilot.py prs       # 2. collect PRs created in the observation window, classify authorship
+    py ..\..\scripts\pilot.py commits   # 2a. commit-level agent evidence (rules v1.1)
+    py ..\..\scripts\pilot.py dslext    # 2b. DSL file extensions declared in agent repos (.mwe2, plugin.xml, langium-config.json)
+    py ..\..\scripts\pilot.py files     # 3. changed files of agent candidate PRs, MDE artifact tagging
+    py ..\..\scripts\pilot.py summary   # 4. write pilot_summary.md
+    py ..\..\scripts\pilot.py search    # supplementary code search; run in data/baseline, writes to
+                                         # ../supplement (override with PILOT_SUPPLEMENT_DIR)
+For the supplementary sample set PILOT_ACTIVE_ONLY=1 (PRs only from repositories pushed in the window).
+The scripts/run_*.ps1 files run these steps in the right folders.
 
-Requires a GitHub token in the environment variable GITHUB_TOKEN (classic token, no scopes needed for
-public repos; or a fine-grained token with public read access). Python standard library only.
-
-Detection rules are version v0 (DETECTION_RULES_VERSION). They are CANDIDATE rules to be checked in the
-manual review step; the summary lists all bot logins and branch prefixes so missing agents can be added.
+API responses are cached in ./pilot_cache, so every step can be resumed. Requires GITHUB_TOKEN.
+Offline mode (PILOT_OFFLINE=1): only cached responses are used and nothing is sent to GitHub, so a rerun
+reproduces the frozen data exactly and results change only when the rules change. A step stops with an
+error (exit code 3) if anything it needs is not in the cache.
+Python standard library only. Detection rules: see DETECTION_RULES_VERSION.
 """
 import csv, http.client, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from collections import Counter, defaultdict
@@ -97,6 +100,8 @@ GENERATED_DIRS = re.compile(r"(^|/)(src-gen|xtend-gen|gen|[^/]*generated[^/]*)/"
 # ---------------------------------------------------------------- GitHub API helpers
 def token():
     t = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if not t and os.environ.get("PILOT_OFFLINE") == "1":
+        return "offline"  # never sent: offline mode only reads the cache
     if not t:
         sys.exit("Set GITHUB_TOKEN first, e.g. in PowerShell:  $env:GITHUB_TOKEN = \"ghp_...\"")
     return t
@@ -190,12 +195,24 @@ def s(x):
     return json.dumps(x)
 
 
+OFFLINE = os.environ.get("PILOT_OFFLINE") == "1"
+OFFLINE_MISSES = []
+
+
+class OfflineMiss(Transient):
+    """Raised in offline mode when a response is not in the cache. It is a Transient, so the existing
+    fallbacks (smaller queries) are tried, still only from the cache."""
+
+
 def cached(name, fn):
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, name)
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             return json.load(f)
+    if OFFLINE:
+        OFFLINE_MISSES.append(name)
+        raise OfflineMiss(name)
     data = fn()
     with open(path + ".tmp", "w", encoding="utf-8") as f:
         json.dump(data, f)
@@ -826,8 +843,9 @@ def step_search():
             run(stage, ext, term, 0, SEARCH_MAX_SIZE)
             print(f"  {len(found)} distinct repositories found so far")
 
-    os.makedirs("supplement", exist_ok=True)
-    write_csv(os.path.join("supplement", "search_log.csv"), log,
+    out_dir = os.environ.get("PILOT_SUPPLEMENT_DIR", os.path.join("..", "supplement"))
+    os.makedirs(out_dir, exist_ok=True)
+    write_csv(os.path.join(out_dir, "search_log.csv"), log,
               ["query", "date", "total_count", "split", "pages", "truncated"])
     rows, in_base = [], 0
     for key, d in sorted(found.items()):
@@ -840,11 +858,11 @@ def step_search():
                          source="supp_" + "+".join(sorted(d["stages"])), stage=1,
                          tech_tags=";".join(tags), support_tags="", xtext_emse_type="", mg_paths="",
                          xtext_emse_path="", matched_ext=";".join(sorted(d["exts"]))))
-    write_csv(os.path.join("supplement", "repositories.csv"), rows,
+    write_csv(os.path.join(out_dir, "repositories.csv"), rows,
               ["full_name", "owner", "name", "source", "stage", "tech_tags", "support_tags", "xtext_emse_type",
                "mg_paths", "xtext_emse_path", "matched_ext"])
     print(f"{len(found)} distinct non-fork repositories found; {in_base} already in the baseline; "
-          f"{len(rows)} new repositories written to supplement/repositories.csv")
+          f"{len(rows)} new repositories written to {os.path.join(out_dir, 'repositories.csv')}")
 
 
 # ---------------------------------------------------------------- step 4: summary
@@ -938,4 +956,15 @@ if __name__ == "__main__":
              "files": step_files, "summary": step_summary, "search": step_search}
     if len(sys.argv) != 2 or sys.argv[1] not in steps:
         sys.exit(__doc__)
-    steps[sys.argv[1]]()
+    if OFFLINE:
+        print("PILOT_OFFLINE=1: using cached API responses only; no request is sent to GitHub")
+    try:
+        steps[sys.argv[1]]()
+    except OfflineMiss as e:
+        sys.exit(f"OFFLINE: response not in cache ({e}); this step needs data that was never downloaded. "
+                 f"Outputs of this step were not (completely) written.")
+    if OFFLINE and OFFLINE_MISSES:
+        print(f"WARNING (offline): {len(OFFLINE_MISSES)} cache misses were bridged by fallbacks or skipped; "
+              f"the affected items are reported above as incomplete or unavailable. First misses: "
+              f"{OFFLINE_MISSES[:5]}")
+        sys.exit(3)
