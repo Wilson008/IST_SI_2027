@@ -11,3 +11,10 @@ data/sources/modelgraph/*.part
 # Run logs
 logs/
 *.log
+
+# caches of API responses and Python bytecode
+human_files_cache/
+info_cache/
+llm_cache/
+pilot_cache/
+__pycache__/

@@ -307,6 +307,7 @@ def in_window(ts):
 
 PAGE_SIZES = (100, 40, 15, 5)
 MAX_PRS = int(os.environ.get("PILOT_MAX_PRS", "2000"))  # all-time PR count above which a repo is skipped
+VERBOSE = os.environ.get("PILOT_VERBOSE") == "1"  # progress log every ~100 items (used for the large-repo sample)
 BODY_BATCH = 25
 
 
@@ -352,6 +353,10 @@ def step_prs():
 
     # ---- phase A: list PRs (light fields only) and keep those created in the window
     window, incomplete = [], []
+    if VERBOSE:
+        for r in repos:
+            print(f"  {r['current_name']}: {r['total_prs']} PRs all-time (only PRs created since {WINDOW_START[:10]} "
+                  f"are read; listing stops at the window start)")
     for b in range(0, len(repos), PR_BATCH):
         batch = repos[b:b + PR_BATCH]
         old = os.path.join(CACHE, f"prs_{b:05d}.json")  # cache from the earlier version (with bodies) is reused
@@ -375,9 +380,13 @@ def step_prs():
                 incomplete.append(r["current_name"])
                 continue
             nodes, pi, n = list(conn["nodes"]), conn["pageInfo"], 0
+            if VERBOSE:
+                print(f"  reading {r['current_name']} ({r['total_prs']} PRs all-time): {len(nodes)} listed, "
+                      f"reached {nodes[-1]['createdAt'][:10] if nodes else '-'}")
             while pi.get("hasNextPage") and nodes and nodes[-1]["createdAt"] >= WINDOW_START:
                 n += 1
-                if n % 10 == 0:
+                before = len(nodes)
+                if not VERBOSE and n % 10 == 0:
                     print(f"    {r['current_name']}: {len(nodes)} PRs listed so far")
                 c2, k = one_page(r["node_id"], pi["endCursor"], f"prsL_more_{r['repo_id']}_{n:03d}.json", k)
                 if c2 is None:
@@ -385,6 +394,10 @@ def step_prs():
                     break
                 nodes += c2["nodes"]
                 pi = c2["pageInfo"]
+                if VERBOSE and (len(nodes) // 100 > before // 100) and nodes:
+                    print(f"    {r['current_name']}: {len(nodes)} PRs listed, reached {nodes[-1]['createdAt'][:10]}")
+            if VERBOSE:
+                print(f"  done {r['current_name']}: {sum(in_window(p['createdAt']) for p in nodes)} PRs in window")
             for p in nodes:
                 if in_window(p["createdAt"]):
                     window.append((r, p))
@@ -422,8 +435,10 @@ def step_prs():
         nums = sorted(p["number"] for p in ps)
         for j in range(0, len(nums), BODY_BATCH):
             fetch_bodies(name, rid, nums[j:j + BODY_BATCH])
+            if VERBOSE and (j + BODY_BATCH) % 100 == 0:
+                print(f"    {name}: bodies {min(j + BODY_BATCH, len(nums))}/{len(nums)}")
         done += len(nums)
-        if done % 500 < len(nums):
+        if VERBOSE or done % 500 < len(nums):
             print(f"bodies {done}/{total}")
 
     # ---- classify and write
@@ -725,10 +740,15 @@ def step_commits():
     done = 0
     for (name, rid), idx in todo.items():
         nums = sorted(int(rows[i]["number"]) for i in idx)
+        if VERBOSE:
+            print(f"  {name}: checking commits of {len(nums)} PRs")
         for j in range(0, len(nums), COMMITS_BATCH):
             fetch(name, rid, nums[j:j + COMMITS_BATCH])
+            if VERBOSE and (j + COMMITS_BATCH) % 100 == 0:
+                print(f"    {name}: commits {min(j + COMMITS_BATCH, len(nums))}/{len(nums)}, "
+                      f"{len(found)} PRs with commit-level evidence so far")
         done += len(nums)
-        if done % 1000 < len(nums):
+        if VERBOSE or done % 1000 < len(nums):
             print(f"commits {done}/{total}, {len(found)} PRs with commit-level agent evidence")
     sugg = []
     for p in rows:
