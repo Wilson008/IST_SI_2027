@@ -1,0 +1,26 @@
+repo,repo_id,sample,total_prs,decision,mde_role,reason
+eclipse-4diac/4diac-ide,781972550,baseline,2909,include,core,"4diac IDE, IEC 61499 modelling (Ecore, OCL, Sirius, Xtext)"
+eclipse-set/set,664594959,baseline,2531,include,core,"Eclipse SET, railway signalling toolbox on the PlanPro EMF model"
+eclipse-sirius/sirius-web,117671057,baseline,3713,include,core,Sirius Web modelling tool
+eclipse-xtext/xtext,1553758,baseline,2313,include,core,Xtext language workbench
+jplag/JPlag,32648170,baseline,2813,include,component,"JPlag, contains an Xtext-based subproject with .ecore/.genmodel"
+Open-MBEE/OpenSysML,1318945311,supplement,2657,include,core,"OpenSysML, SysML v2 / KerML implementation"
+openhab/openhab-core,48337670,baseline,4039,include,component,"openHAB core, Xtext DSLs for rules/items/things"
+dotnet/roslyn,,,,exclude,,.cs extension collision (EMFText vs C#)
+dotnet/dotnet,,,,exclude,,.cs extension collision (EMFText vs C#)
+NationalSecurityAgency/ghidra,,,,exclude,,reverse-engineering tool; Xtext only in an auxiliary editor plugin
+eclipse-archived/smarthome,,,,exclude,,no activity in the observation window (last push 2020)
+hpcc-systems/HPCC-Platform,,,,exclude,,.ecl is HPCC's ECL language (extension collision)
+github-linguist/linguist,,,,exclude,,.sysml only as syntax-highlighting samples
+antlr/grammars-v4,,,,exclude,,grammar collection; SysML is one grammar among many
+Aisyah629/machine,,,,exclude,,ambiguous extension; machine-generated repository
+rachelsaputri/machine,,,,exclude,,ambiguous extension; machine-generated repository
+eclipse-platform/eclipse.platform.ui,,,,exclude,,"platform supporting MDE (E4 model), not an MDE project itself"
+riscv/riscv-unified-db,,,,exclude,,own IDL without MDE technology; not an MDE project
+geotools/geotools,,,,exclude,,EMF only in GML/XSD bindings (marginal component)
+bndtools/bnd,,,,exclude,,Ecore files only as test resources
+OpenDDS/OpenDDS,,,,exclude,,modeling SDK is a marginal add-on
+embox/embox,,,,exclude,,embedded OS; MDE files marginal
+kiegroup/jbpm,,,,exclude,,EMF only for BPMN2 serialisation (marginal component)
+taucad/tau,,,,exclude,,not an MDE project (manual check)
+arkhe-genesis/Arkhe-OS,,,,exclude,,"machine-generated repository, unrelated to MDE"

@@ -1,0 +1,8 @@
+full_name,current_name,repo_id,node_id,status,duplicate_of,source,stage,tech_tags,xtext_emse_type,is_fork,is_archived,is_mirror,parent,created_at,pushed_at,stars,total_prs
+eclipse-4diac/4diac-ide,eclipse-4diac/4diac-ide,781972550,R_kgDOLpv0Rg,ok,,modelgraph,0,ecore;ocl;sirius;xtext,,False,False,False,,2024-04-04T11:51:35Z,2026-12-05T12:58:04Z,87,2909
+eclipse-set/set,eclipse-set/set,664594959,R_kgDOJ5zqDw,ok,,modelgraph,0,ecore,,False,False,False,,2023-07-10T10:21:52Z,2026-12-04T17:18:05Z,5,2531
+eclipse-sirius/sirius-web,eclipse-sirius/sirius-web,117671057,MDEwOlJlcG9zaXRvcnkxMTc2NzEwNTc=,ok,,modelgraph,0,ecore,,False,False,False,,2018-01-16T10:45:15Z,2026-12-03T16:20:55Z,130,3713
+eclipse-xtext/xtext,eclipse-xtext/xtext,1553758,MDEwOlJlcG9zaXRvcnkxNTUzNzU4,ok,,modelgraph,0,ecore;xcore;xtext,,False,False,False,,2011-04-01T02:12:17Z,2026-12-05T07:40:34Z,834,2313
+jplag/JPlag,jplag/JPlag,32648170,MDEwOlJlcG9zaXRvcnkzMjY0ODE3MA==,ok,,modelgraph,0,ecore,,False,False,False,,2015-03-21T20:06:19Z,2026-12-05T11:45:10Z,2025,2813
+Open-MBEE/OpenSysML,Open-MBEE/OpenSysML,1318945311,R_kgDOTp2CHw,ok,,supp_sysml,1,sysml,,False,False,False,,2026-08-01T03:55:33Z,2026-12-08T06:31:47Z,73,2657
+openhab/openhab-core,openhab/openhab-core,48337670,MDEwOlJlcG9zaXRvcnk0ODMzNzY3MA==,ok,,modelgraph,0,xtext,,False,False,False,,2015-12-20T21:23:20Z,2026-12-04T22:21:41Z,1169,4039

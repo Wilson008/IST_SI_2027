@@ -1,0 +1,8 @@
+full_name,owner,name,source,stage,tech_tags,xtext_emse_type
+eclipse-4diac/4diac-ide,eclipse-4diac,4diac-ide,modelgraph,0,ecore;ocl;sirius;xtext,
+eclipse-set/set,eclipse-set,set,modelgraph,0,ecore,
+eclipse-sirius/sirius-web,eclipse-sirius,sirius-web,modelgraph,0,ecore,
+eclipse-xtext/xtext,eclipse-xtext,xtext,modelgraph,0,ecore;xcore;xtext,
+jplag/JPlag,jplag,JPlag,modelgraph,0,ecore,
+Open-MBEE/OpenSysML,Open-MBEE,OpenSysML,supp_sysml,1,sysml,
+openhab/openhab-core,openhab,openhab-core,modelgraph,0,xtext,
