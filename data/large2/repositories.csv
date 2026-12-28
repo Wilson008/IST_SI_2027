@@ -1,0 +1,8 @@
+full_name,owner,name,source,stage,tech_tags,xtext_emse_type
+eclipse-platform/eclipse.platform.ui,eclipse-platform,eclipse.platform.ui,modelgraph,0,ecore,
+embox/embox,embox,embox,modelgraph,0,ecore,
+geotools/geotools,geotools,geotools,modelgraph,0,ecore;jet,
+kiegroup/jbpm,kiegroup,jbpm,modelgraph,0,ecore,
+NationalSecurityAgency/ghidra,NationalSecurityAgency,ghidra,modelgraph,0,xtext,
+OpenDDS/OpenDDS,OpenDDS,OpenDDS,modelgraph,0,ecore;gmf;jet,
+riscv/riscv-unified-db,riscv,riscv-unified-db,modelgraph,0,xtext,

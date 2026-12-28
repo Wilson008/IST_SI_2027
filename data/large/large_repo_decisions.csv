@@ -1,26 +1,26 @@
-repo,repo_id,sample,total_prs,decision,mde_role,reason
-eclipse-4diac/4diac-ide,781972550,baseline,2909,include,core,"4diac IDE, IEC 61499 modelling (Ecore, OCL, Sirius, Xtext)"
-eclipse-set/set,664594959,baseline,2531,include,core,"Eclipse SET, railway signalling toolbox on the PlanPro EMF model"
-eclipse-sirius/sirius-web,117671057,baseline,3713,include,core,Sirius Web modelling tool
-eclipse-xtext/xtext,1553758,baseline,2313,include,core,Xtext language workbench
-jplag/JPlag,32648170,baseline,2813,include,component,"JPlag, contains an Xtext-based subproject with .ecore/.genmodel"
-Open-MBEE/OpenSysML,1318945311,supplement,2657,include,core,"OpenSysML, SysML v2 / KerML implementation"
-openhab/openhab-core,48337670,baseline,4039,include,component,"openHAB core, Xtext DSLs for rules/items/things"
-dotnet/roslyn,,,,exclude,,.cs extension collision (EMFText vs C#)
-dotnet/dotnet,,,,exclude,,.cs extension collision (EMFText vs C#)
-NationalSecurityAgency/ghidra,,,,exclude,,reverse-engineering tool; Xtext only in an auxiliary editor plugin
-eclipse-archived/smarthome,,,,exclude,,no activity in the observation window (last push 2020)
-hpcc-systems/HPCC-Platform,,,,exclude,,.ecl is HPCC's ECL language (extension collision)
-github-linguist/linguist,,,,exclude,,.sysml only as syntax-highlighting samples
-antlr/grammars-v4,,,,exclude,,grammar collection; SysML is one grammar among many
-Aisyah629/machine,,,,exclude,,ambiguous extension; machine-generated repository
-rachelsaputri/machine,,,,exclude,,ambiguous extension; machine-generated repository
-eclipse-platform/eclipse.platform.ui,,,,exclude,,"platform supporting MDE (E4 model), not an MDE project itself"
-riscv/riscv-unified-db,,,,exclude,,own IDL without MDE technology; not an MDE project
-geotools/geotools,,,,exclude,,EMF only in GML/XSD bindings (marginal component)
-bndtools/bnd,,,,exclude,,Ecore files only as test resources
-OpenDDS/OpenDDS,,,,exclude,,modeling SDK is a marginal add-on
-embox/embox,,,,exclude,,embedded OS; MDE files marginal
-kiegroup/jbpm,,,,exclude,,EMF only for BPMN2 serialisation (marginal component)
-taucad/tau,,,,exclude,,not an MDE project (manual check)
-arkhe-genesis/Arkhe-OS,,,,exclude,,"machine-generated repository, unrelated to MDE"
+repo,repo_id,sample,source,tech_tags,total_prs,stars,pushed_at,decision,batch,folder,reason,assessment
+dotnet/roslyn,29078997,baseline,modelgraph,emftext,47746,20808,2026-12-05T01:39:55Z,not_collected,,,.cs extension collision (EMFText vs. C#); .cs is not in the MDE extension table,"LLM-assisted initial assessment, confirmed by the first author"
+dotnet/dotnet,550902717,baseline,modelgraph,emftext,10880,1341,2026-12-05T18:38:11Z,not_collected,,,.cs extension collision (EMFText vs. C#); .cs is not in the MDE extension table,"LLM-assisted initial assessment, confirmed by the first author"
+geotools/geotools,2752522,baseline,modelgraph,ecore;jet,6109,1935,2026-12-04T11:54:08Z,collected,2,data/large2,collected under codebook v0.3 (batch 2); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+bndtools/bnd,606956,baseline,modelgraph,ecore,5123,556,2026-12-04T22:02:54Z,not_collected,,,Ecore files only as test resources,"LLM-assisted initial assessment, confirmed by the first author"
+eclipse-archived/smarthome,15778981,baseline,modelgraph,xtext,4366,860,2020-05-07T14:11:52Z,not_collected,,,no push and no pull request in the observation window (last push 2020),"LLM-assisted initial assessment, confirmed by the first author"
+OpenDDS/OpenDDS,30720952,baseline,modelgraph,ecore;gmf;jet,4213,1524,2026-12-05T14:07:21Z,collected,2,data/large2,collected under codebook v0.3 (batch 2); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+openhab/openhab-core,48337670,baseline,modelgraph,xtext,4039,1169,2026-12-04T22:21:41Z,collected,1,data/large,collected 2026-12-09 (batch 1); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+eclipse-sirius/sirius-web,117671057,baseline,modelgraph,ecore,3713,130,2026-12-03T16:20:55Z,collected,1,data/large,collected 2026-12-09 (batch 1); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+eclipse-platform/eclipse.platform.ui,480702235,baseline,modelgraph,ecore,3036,127,2026-12-05T15:03:26Z,collected,2,data/large2,collected under codebook v0.3 (batch 2); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+eclipse-4diac/4diac-ide,781972550,baseline,modelgraph,ecore;ocl;sirius;xtext,2909,87,2026-12-05T12:58:04Z,collected,1,data/large,collected 2026-12-09 (batch 1); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+embox/embox,33078138,baseline,modelgraph,ecore,2891,1606,2026-12-05T15:12:32Z,collected,2,data/large2,collected under codebook v0.3 (batch 2); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+jplag/JPlag,32648170,baseline,modelgraph,ecore,2813,2025,2026-12-05T11:45:10Z,collected,1,data/large,collected 2026-12-09 (batch 1); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+eclipse-set/set,664594959,baseline,modelgraph,ecore,2531,5,2026-12-04T17:18:05Z,collected,1,data/large,collected 2026-12-09 (batch 1); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+kiegroup/jbpm,930571,baseline,modelgraph,ecore,2518,1742,2026-07-01T12:55:35Z,collected,2,data/large2,collected under codebook v0.3 (batch 2); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+NationalSecurityAgency/ghidra,173228436,baseline,modelgraph,xtext,2404,102222,2026-12-04T17:29:31Z,collected,2,data/large2,collected under codebook v0.3 (batch 2); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+eclipse-xtext/xtext,1553758,baseline,modelgraph,ecore;xcore;xtext,2313,834,2026-12-05T07:40:34Z,collected,1,data/large,collected 2026-12-09 (batch 1); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+riscv/riscv-unified-db,827956328,baseline,modelgraph,xtext,2023,237,2026-12-04T21:45:43Z,collected,2,data/large2,collected under codebook v0.3 (batch 2); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+hpcc-systems/HPCC-Platform,2030681,supplement,supp_emf,epsilon,19973,619,2026-12-05T23:39:12Z,not_collected,,,ambiguous-only supplementary repository (outside the corpus); .ecl is HPCC's ECL language,"LLM-assisted initial assessment, confirmed by the first author"
+github-linguist/linguist,1725199,supplement,supp_sysml,sysml,4744,13836,2026-12-07T09:30:57Z,not_collected,,,.sysml files only as syntax-highlighting samples,"LLM-assisted initial assessment, confirmed by the first author"
+antlr/grammars-v4,5958314,supplement,supp_sysml,sysml,3441,11068,2026-12-07T20:31:46Z,not_collected,,,grammar collection; SysML is one grammar among many,"LLM-assisted initial assessment, confirmed by the first author"
+taucad/tau,911881422,supplement,supp_sysml,sysml,3271,61,2026-12-08T06:31:23Z,not_collected,,,not an MDE project (checked manually by the first author),"LLM-assisted initial assessment, confirmed by the first author"
+Aisyah629/machine,1334603904,supplement,supp_emf,epsilon,3063,0,2026-08-27T10:42:06Z,not_collected,,,ambiguous-only supplementary repository (outside the corpus); machine-generated,"LLM-assisted initial assessment, confirmed by the first author"
+Open-MBEE/OpenSysML,1318945311,supplement,supp_sysml,sysml,2657,73,2026-12-08T06:31:47Z,collected,1,data/large,collected 2026-12-09 (batch 1); MDE decision in the repository-level review,"LLM-assisted initial assessment, confirmed by the first author"
+arkhe-genesis/Arkhe-OS,1199668917,supplement,supp_sysml,sysml,2144,2,2026-11-29T01:09:32Z,not_collected,,,"machine-generated repository, unrelated to MDE","LLM-assisted initial assessment, confirmed by the first author"
+rachelsaputri/machine,1330624057,supplement,supp_emf,epsilon,2066,0,2026-08-26T04:26:30Z,not_collected,,,ambiguous-only supplementary repository (outside the corpus); machine-generated,"LLM-assisted initial assessment, confirmed by the first author"

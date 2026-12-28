@@ -1,105 +1,145 @@
-# Codebook: repository-level review (draft v0.1, 2026-12-09)
+# Codebook: repository-level review (draft v0.3, 2026-12-28)
 
 This codebook is used twice: as the instructions for the LLM pre-screening (`scripts/llm_screen.py` sends this
 file as the system prompt) and as the guide for the manual review. Changes are versioned; the version used for
 each screening result is recorded in `llm_screening.csv`.
 
+Changes in v0.2 (after co-author feedback): new dimension MDE kind (builds vs. uses MDE technology); subprojects are
+included when their MDE artifacts are actually used, not by file count; the condition "if they are maintained" was
+removed; community/foundation projects formed their own project type.
+
+Changes in v0.3 (after co-author feedback): inclusion and classification are two separate steps; the inclusion
+criterion is stated as one general rule, with examples only as explanation; repositories that curate MDE artifacts
+(model collections, benchmarks, tutorials, example collections) are included; the exclusions "marginal component"
+and "platform that MDE projects build on" were removed, such cases are included and classified as `component`;
+forks and mirrors are excluded without further condition; the industrial/academic/community distinction was
+replaced by the project context (research, thesis, teaching, student work, development); the owner type
+(organisation or user account) is taken from GitHub data and is not coded; the `course` and fork flags were
+removed; each coded field has its own rationale.
+
 ## Purpose
 
-For every repository in `data/review/repo_review_list.csv`, decide
+The review has two steps for every repository in `data/review/repo_review_list.csv`:
 
-1. whether it is an **MDE project**,
-2. if yes, the **MDE role** (core or component),
-3. the **project type** (industrial, academic, personal, course, unclear),
-4. how **confident** the decision is.
+1. **Inclusion**: decide whether the repository is an MDE project (Section 1).
+2. **Classification**: only for included repositories, code the MDE kind, the MDE role, and the project context
+   (Sections 2 to 4).
 
 Whether the repository uses AI coding agents is NOT part of this review; it is decided by the detection rules.
-Do not let agent use influence the decision.
+Do not let agent use influence any decision.
 
-## 1. MDE project
+## 1. Inclusion: is the repository an MDE project?
 
-**Include (is_mde = yes)** when the project itself develops or maintains MDE artifacts as part of what it builds,
-or the project is an MDE tool. Typical cases:
+**Criterion.** A repository is an MDE project (`is_mde = yes`) if it develops, maintains, or curates MDE artifacts
+that it actually uses or provides as part of its content, or if it is an MDE tool.
 
-- language workbenches, modelling tools, model transformation or code generation tools (e.g., Xtext, Sirius Web);
-- projects that define a metamodel, grammar, or DSL and use it for their own product (e.g., an Ecore model as the
-  core data structure, an Xtext DSL for configuration or rules);
-- projects whose main content is models written in a modelling language (e.g., SysML v2 system models);
-- subprojects that are clearly MDE developments inside a larger repository, if they are maintained (e.g., an
-  Xtext-based language module with `.ecore`/`.genmodel` files).
+*Explanation.* MDE artifacts are metamodels, grammars of modelling languages or DSLs, models, model transformations,
+code generators and their templates, and constraints (for the file types, see the extension table in
+`scripts/pilot.py`). "Actually uses or provides" means that the artifacts have a role in the repository: code or
+editors are generated from them, the software loads or interprets the models, the grammar defines a language that
+the repository ships, or the artifacts themselves are what the repository offers (e.g., a model collection, a
+benchmark, a tutorial or a set of worked examples). The number of files is not decisive: a single metamodel can be
+enough if the software is built on it. The size of the MDE part relative to the whole repository is not decisive
+either; a repository in which MDE is a small part is included and classified as `component` (Section 3).
+The MDE artifacts must be part of the current code base, not only in archive or legacy folders.
 
-**Exclude (is_mde = no)** when any of the following applies:
+**Exclusion.** The repository is not an MDE project (`is_mde = no`) if any of the following applies:
 
-- the MDE files are only test resources, samples, examples, documentation, or tutorial material
-  (e.g., `.ecore` files only under `*/test/*` or `*.tests/`), and the project is not an MDE tool;
-- the project is a platform or library that MDE projects build on, without being an MDE project itself
-  (e.g., a general IDE platform whose UI happens to be described by an EMF model);
-- the MDE files are a marginal component of a large non-MDE product (e.g., EMF used only for one serialisation
-  format), or a vendored/copied third-party component;
-- extension collision: the matched files belong to another technology with the same extension (e.g., `.mtl`
-  Wavefront material files, `.ecl` of another language, `.cs` C# files, `.sysml` files used only as
-  syntax-highlighting samples or as one grammar in a grammar collection);
-- the repository appears to be machine-generated or spam (e.g., thousands of PRs but no stars, generic content);
-- the repository is a fork or mirror without own MDE development.
+- the MDE files are incidental: they are only test resources, a few sample files, or documentation of a project
+  whose content is otherwise unrelated to MDE, and nothing in the repository uses them (e.g., `.ecore` files only
+  under `*/test/*` of a general-purpose library);
+- extension collision: the matched files belong to another technology that uses the same extension (e.g.,
+  Wavefront material files `.mtl`, `.ecl` of other languages, C# `.cs` files, `.sysml` files that are only
+  syntax-highlighting samples or one grammar in a collection of grammars);
+- the MDE part is a vendored copy of a third-party component that the repository does not develop;
+- the repository is a fork or a mirror;
+- the repository appears to be machine-generated or spam (e.g., thousands of pull requests but no stars,
+  generic content).
 
-**Flags** (record in addition to the decision, separated by `;`):
-`course` (teaching material or student assignments), `fork_or_copy`, `vendored`, `translation`,
-`mde_removed` (MDE files no longer present), `unavailable` (repository no longer accessible).
+Use `unclear` only if the available information does not allow a decision; always with `confidence = uncertain`.
 
-## 2. MDE role (only if is_mde = yes)
+**Flags** (record in addition to the decision, separated by `;`): `mde_removed` (the current tree contains no
+MDE files), `unavailable` (the repository is no longer accessible).
 
-- **core**: MDE is the main subject of the project (MDE tool, DSL project, modelling project).
-- **component**: the project is mainly something else, but maintains a real MDE part (e.g., openHAB core with its
-  Xtext DSLs; JPlag with its Xtext-based subproject).
+## 2. MDE kind (only if is_mde = yes)
 
-## 3. Project type
+- **builds**: the repository develops MDE technology meant to be used by others: language workbenches, modelling
+  tools and editors, model transformation or code generation engines, MDE frameworks and libraries.
+- **uses**: the repository applies MDE technology to its own domain or product, or its content consists of MDE
+  artifacts: it defines a metamodel or DSL for its own purposes (e.g., an Ecore model as the data model of an
+  application, a DSL for configuration or rules), or it contains models, model collections, benchmarks,
+  tutorials, or examples.
 
-- **industrial**: developed or maintained by a company, or by a foundation/community project with industrial
-  backing and users (e.g., Eclipse Foundation projects, products of companies).
-- **academic**: research prototype, tool or artifact from a university or research institute, paper artifact.
-- **personal**: an individual's own project (hobby, side project, portfolio), not part of a course.
-- **course**: teaching material, exercises, student assignments or theses repositories created for a course.
+Defining a DSL for one's own domain counts as **uses**; only reusable MDE tooling counts as **builds**. If a
+repository does both, choose the kind that describes its main MDE work and mention the other in the rationale.
+
+## 3. MDE role (only if is_mde = yes)
+
+- **core**: MDE is the main subject of the repository (an MDE tool, a DSL or modelling project, a model collection,
+  MDE teaching material).
+- **component**: the repository mainly serves another purpose, but contains an MDE part that it uses (e.g., a
+  platform whose UI or data is described by an EMF model, a product that uses EMF-generated classes for its data
+  or serialisation, an application with a DSL for its rules).
+
+## 4. Project context (only if is_mde = yes)
+
+- **research**: research prototype, tool or artifact from a research group or institute, paper artifact,
+  benchmark or model collection made for research.
+- **thesis**: repository of a bachelor's, master's or doctoral thesis.
+- **teaching**: tutorials, worked examples, or teaching material such as lecture examples and exercise templates.
+- **student_work**: student assignments or coursework (submissions, group projects of a course).
+- **development**: all other software development (products, open-source tools and libraries, personal projects),
+  regardless of whether a company, a foundation, or an individual maintains it.
 - **unclear**: the available information does not allow a decision.
 
-Use the owner (organisation vs. user), description, README, homepage and licence as evidence. Do not guess.
+Use the description, README, homepage, topics and repository name as evidence. Do not guess. The owner type
+(organisation or user account) is recorded from GitHub data and is not part of the coding.
 
-## 4. Confidence
+## 5. Confidence
+
+`confidence` refers to the inclusion decision (`is_mde`).
 
 - **certain**: the evidence clearly supports the decision.
 - **uncertain**: anything else. In particular, always answer `uncertain` when
   - the file tree is truncated or unavailable, or the repository is unavailable;
   - the current file tree contains no MDE files (the MDE part may have been removed after collection);
   - there is no README and no description;
-  - the MDE files are few and their role (main vs. test/example) cannot be told from the paths.
+  - the MDE files are few and it cannot be told from the paths and the description whether anything uses them.
 
-## Worked examples (decisions confirmed by the first author, 2026-12-09)
+## Worked examples
 
-| Repository | is_mde | role | Reason |
-|---|---|---|---|
-| eclipse-xtext/xtext | yes | core | language workbench |
-| eclipse-sirius/sirius-web | yes | core | modelling tool |
-| eclipse-4diac/4diac-ide | yes | core | IEC 61499 modelling IDE (Ecore, OCL, Sirius, Xtext) |
-| eclipse-set/set | yes | core | railway signalling toolbox built on the PlanPro EMF model |
-| Open-MBEE/OpenSysML | yes | core | SysML v2 / KerML implementation |
-| openhab/openhab-core | yes | component | home automation platform; rules/items/things DSLs in Xtext |
-| jplag/JPlag | yes | component | plagiarism detector with an Xtext-based subproject (.ecore/.genmodel) |
-| eclipse-platform/eclipse.platform.ui | no | – | platform that supports MDE (E4 model), not an MDE project |
-| bndtools/bnd | no | – | Ecore files only as test resources |
-| geotools/geotools | no | – | EMF only in GML/XSD bindings (marginal component) |
-| dotnet/roslyn | no | – | `.cs` extension collision (C#) |
-| hpcc-systems/HPCC-Platform | no | – | `.ecl` is HPCC's ECL language (collision) |
-| github-linguist/linguist | no | – | `.sysml` only as syntax-highlighting samples |
-| arkhe-genesis/Arkhe-OS | no | – | machine-generated repository, unrelated to MDE |
+Illustrative decisions for large repositories discussed by the authors (2026-12-09, re-assessed under v0.3).
+
+| Repository | is_mde | kind | role | Reason |
+|---|---|---|---|---|
+| eclipse-xtext/xtext | yes | builds | core | language workbench |
+| eclipse-sirius/sirius-web | yes | builds | core | modelling tool |
+| eclipse-4diac/4diac-ide | yes | builds | core | IEC 61499 modelling IDE (Ecore, OCL, Sirius, Xtext) |
+| Open-MBEE/OpenSysML | yes | builds | core | SysML v2 / KerML implementation |
+| eclipse-set/set | yes | uses | core | railway signalling toolbox built on the PlanPro EMF model |
+| openhab/openhab-core | yes | uses | component | home automation platform; rules/items/things DSLs in Xtext |
+| jplag/JPlag | yes | uses | component | plagiarism detector with an Xtext-based subproject (.ecore/.genmodel) |
+| eclipse-platform/eclipse.platform.ui | yes | uses | component | the E4 application model is an EMF model used throughout the platform |
+| bndtools/bnd | no | – | – | Ecore files only as test resources |
+| dotnet/roslyn | no | – | – | `.cs` extension collision (C#) |
+| hpcc-systems/HPCC-Platform | no | – | – | `.ecl` is HPCC's ECL language (collision) |
+| github-linguist/linguist | no | – | – | `.sysml` only as syntax-highlighting samples |
+| arkhe-genesis/Arkhe-OS | no | – | – | machine-generated repository, unrelated to MDE |
 
 ## Output format (LLM)
 
 Answer with one JSON object and nothing else:
 
 ```json
-{"is_mde": "yes|no|unclear", "mde_role": "core|component|", "project_type": "industrial|academic|personal|course|unclear",
- "flags": "", "confidence": "certain|uncertain", "rationale": "one or two sentences naming the evidence"}
+{"is_mde": "yes|no|unclear", "is_mde_rationale": "...",
+ "mde_kind": "builds|uses|", "mde_kind_rationale": "...",
+ "mde_role": "core|component|", "mde_role_rationale": "...",
+ "project_context": "research|thesis|teaching|student_work|development|unclear|", "project_context_rationale": "...",
+ "flags": "", "confidence": "certain|uncertain"}
 ```
 
-`mde_role` is empty unless `is_mde` is `yes`. `unclear` for is_mde implies `confidence` = `uncertain`.
-The rationale must name the concrete evidence (e.g., "description says ...", "12 .ecore files under
-src/main/model", "all .ecore files under org.x.tests/").
+`mde_kind`, `mde_role` and `project_context` and their rationales are empty unless `is_mde` is `yes`.
+`unclear` for `is_mde` implies `confidence` = `uncertain`. Each rationale is one sentence that names the concrete
+evidence for that field (e.g., "description says ...", "12 .ecore files under src/main/model with a .genmodel and
+generated code in src-gen", "all .ecore files under org.x.tests/", "README says this is the code of a master's
+thesis").

@@ -1,0 +1,8 @@
+full_name,current_name,repo_id,node_id,status,duplicate_of,source,stage,tech_tags,xtext_emse_type,is_fork,is_archived,is_mirror,parent,created_at,pushed_at,stars,total_prs
+eclipse-platform/eclipse.platform.ui,eclipse-platform/eclipse.platform.ui,480702235,R_kgDOHKbvGw,ok,,modelgraph,0,ecore,,False,False,False,,2022-04-12T07:35:09Z,2026-12-05T15:03:26Z,127,3036
+embox/embox,embox/embox,33078138,MDEwOlJlcG9zaXRvcnkzMzA3ODEzOA==,ok,,modelgraph,0,ecore,,False,False,False,,2015-03-29T15:27:48Z,2026-12-05T15:12:32Z,1606,2891
+geotools/geotools,geotools/geotools,2752522,MDEwOlJlcG9zaXRvcnkyNzUyNTIy,ok,,modelgraph,0,ecore;jet,,False,False,False,,2011-11-10T23:22:12Z,2026-12-04T11:54:08Z,1935,6109
+kiegroup/jbpm,kiegroup/jbpm,930571,MDEwOlJlcG9zaXRvcnk5MzA1NzE=,ok,,modelgraph,0,ecore,,False,False,False,,2010-09-22T13:19:52Z,2026-07-01T12:55:35Z,1742,2518
+NationalSecurityAgency/ghidra,NationalSecurityAgency/ghidra,173228436,MDEwOlJlcG9zaXRvcnkxNzMyMjg0MzY=,ok,,modelgraph,0,xtext,,False,False,False,,2019-03-01T03:27:48Z,2026-12-04T17:29:31Z,102222,2404
+OpenDDS/OpenDDS,OpenDDS/OpenDDS,30720952,MDEwOlJlcG9zaXRvcnkzMDcyMDk1Mg==,ok,,modelgraph,0,ecore;gmf;jet,,False,False,False,,2015-02-12T20:01:26Z,2026-12-05T14:07:21Z,1524,4213
+riscv/riscv-unified-db,riscv/riscv-unified-db,827956328,R_kgDOMVmcaA,ok,,modelgraph,0,xtext,,False,False,False,,2024-07-12T18:45:36Z,2026-12-04T21:45:43Z,237,2023

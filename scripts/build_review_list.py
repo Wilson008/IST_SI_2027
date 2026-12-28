@@ -8,7 +8,8 @@ Offline: reads only the frozen CSV files, no API call.
 Scope: corpus repositories with >= 1 PR created in the observation window, from
   data/baseline   (all accessible, distinct repositories),
   data/supplement (strong-evidence repositories only; ambiguous-only ones are outside the corpus),
-  data/large      (the 7 large repositories, counted under their original source).
+  data/large, data/large2 (large repositories skipped in the PR step, batches 1 and 2; counted under their
+                  original source).
 Group:
   agent     = >= 1 high-confidence agent PR (RQ1 numerator; detailed review)
   no_agent  = no high-confidence agent PR (rest of the denominator; light review)
@@ -34,9 +35,10 @@ FIELDS = [
     "prs_window", "prs_human", "prs_bot", "prs_agent_high", "prs_agent_low", "agents_high",
     "agent_prs_mde_touching", "in_rq2_rq3_set",
     # LLM pre-screening (filled by the screening script)
-    "llm_is_mde", "llm_project_type", "llm_mde_role", "llm_confidence", "llm_rationale",
+    "llm_is_mde", "llm_mde_kind", "llm_mde_role", "llm_project_context", "llm_confidence",
     # manual decision (filled by the reviewer)
-    "final_is_mde", "final_project_type", "final_mde_role", "flags", "reviewer", "review_note",
+    "final_is_mde", "final_mde_kind", "final_mde_role", "final_project_context", "final_flags", "reviewer",
+    "review_note",
 ]
 
 
@@ -107,7 +109,10 @@ def load(folder, sample):
 
 
 def main():
-    rows = load("baseline", "baseline") + load("supplement", "supplement") + load("large", None)
+    rows = load("baseline", "baseline") + load("supplement", "supplement")
+    for extra in ("large", "large2"):  # large repositories skipped in the PR step, by batch
+        if os.path.exists(os.path.join(DATA, extra, "prs_window.csv")):
+            rows += load(extra, None)
     seen = set()
     out = []
     for r in rows:

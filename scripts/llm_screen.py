@@ -36,8 +36,9 @@ INPUT_FIELDS = ["repo", "url", "source", "tech_tags", "matched_ext", "xtext_emse
                 "languages", "license", "is_template", "readme_file", "readme_excerpt", "n_files",
                 "tree_available", "tree_truncated", "mde_files", "mde_by_type", "mde_main",
                 "mde_in_test_example_doc", "mde_in_generated", "mde_top_dirs", "mde_example_paths"]
-ALLOWED = {"is_mde": {"yes", "no", "unclear"}, "mde_role": {"core", "component", ""},
-           "project_type": {"industrial", "academic", "personal", "course", "unclear"},
+ALLOWED = {"is_mde": {"yes", "no", "unclear"}, "mde_kind": {"builds", "uses", ""},
+           "mde_role": {"core", "component", ""},
+           "project_context": {"research", "thesis", "teaching", "student_work", "development", "unclear", ""},
            "confidence": {"certain", "uncertain"}}
 
 
@@ -107,6 +108,11 @@ def call(system, msg, key):
             wait = min(wait * 2, 600)
 
 
+# fields of the codebook's output format (v0.3)
+CODED_FIELDS = ("is_mde", "is_mde_rationale", "mde_kind", "mde_kind_rationale", "mde_role", "mde_role_rationale",
+                "project_context", "project_context_rationale", "flags", "confidence")
+
+
 def parse(resp):
     text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
     m = re.search(r"\{.*\}", text, re.S)
@@ -116,10 +122,11 @@ def parse(resp):
         d = json.loads(m.group(0))
     except json.JSONDecodeError:
         return None, text
-    d = {k: str(d.get(k, "") or "").strip().lower() if k != "rationale" else str(d.get(k, "")).strip()
-         for k in ("is_mde", "mde_role", "project_type", "flags", "confidence", "rationale")}
+    d = {k: (str(d.get(k, "") or "").strip() if k.endswith("rationale") else str(d.get(k, "") or "").strip().lower())
+         for k in CODED_FIELDS}
     if d["is_mde"] != "yes":
-        d["mde_role"] = ""
+        for k in ("mde_kind", "mde_role", "project_context"):
+            d[k] = d[k + "_rationale"] = ""
     if any(d[k] not in v for k, v in ALLOWED.items()):
         return None, text
     if d["is_mde"] == "unclear":
@@ -156,14 +163,14 @@ def build_sheet(results):
     if os.path.exists(path):
         for r in csv.DictReader(open(path, encoding="utf-8-sig")):
             old[r["repo_id"]] = r
-    final_cols = ["final_is_mde", "final_project_type", "final_mde_role", "flags", "reviewer", "review_note"]
+    final_cols = ["final_is_mde", "final_mde_kind", "final_mde_role", "final_project_context", "final_flags",
+                  "reviewer", "review_note"]
     fields = (["repo", "url", "repo_id", "source_sample", "group", "in_rq2_rq3_set", "prs_window",
                "prs_agent_high", "agents_high", "agent_prs_mde_touching", "tech_tags", "matched_ext",
                "xtext_emse_type", "stars", "description", "primary_language", "topics", "mde_files", "mde_main",
                "mde_in_test_example_doc", "mde_in_generated", "mde_by_type", "mde_top_dirs", "tree_truncated",
                "repo_available"]
-              + ["llm_is_mde", "llm_mde_role", "llm_project_type", "llm_flags", "llm_confidence",
-                 "llm_forced_uncertain", "llm_rationale"] + final_cols)
+              + ["llm_" + k for k in CODED_FIELDS] + ["llm_forced_uncertain"] + final_cols)
     rows = []
     for r in lst:
         x = info.get(r["repo_id"], {})
@@ -174,7 +181,7 @@ def build_sheet(results):
             row[k] = x.get(k, "")
         for k in ("topics", "mde_by_type", "mde_top_dirs"):
             row[k] = json.dumps(x.get(k, ""), ensure_ascii=False) if x else ""
-        for k in ("is_mde", "mde_role", "project_type", "flags", "confidence", "forced_uncertain", "rationale"):
+        for k in CODED_FIELDS + ("forced_uncertain",):
             row["llm_" + k] = s.get(k, "")
         for k in final_cols:
             row[k] = (old.get(r["repo_id"]) or {}).get(k, "")
@@ -231,8 +238,8 @@ def main():
         c = json.load(open(cp, encoding="utf-8"))
         d = c.get("parsed")
         if not d:
-            d = dict(is_mde="unclear", mde_role="", project_type="unclear", flags="", confidence="uncertain",
-                     rationale="no valid model answer")
+            d = {k: "" for k in CODED_FIELDS}
+            d.update(is_mde="unclear", confidence="uncertain", is_mde_rationale="no valid model answer")
         forced = forced_reasons(x)
         if forced and d["confidence"] == "certain":
             d["confidence"] = "uncertain"

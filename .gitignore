@@ -18,3 +18,4 @@ info_cache/
 llm_cache/
 pilot_cache/
 __pycache__/
+data/review/repo_info.jsonl
